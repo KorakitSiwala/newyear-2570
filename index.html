@@ -36,6 +36,13 @@
   button.alt { background: #0b0d2acc; color: #fff7e8; box-shadow: inset 0 0 0 1px #ffcf5c99; }
   button:disabled { opacity: .5; cursor: default; }
   #big { position: fixed; inset: 16% 0 auto; pointer-events: none; font: 400 clamp(5rem, 22vw, 12rem)/1.2 Chonburi, serif; text-shadow: 0 0 40px #ff5c9d, 0 4px 12px #000; }
+  /* มุกเฉพาะสกลนคร: เลื่อนขึ้นช้า ๆ ระหว่างนับถอยหลัง */
+  #sakon { position: fixed; left: 50%; bottom: 340px; margin: 0; pointer-events: none; visibility: hidden; transform: translate(-50%, 100vh); transition: transform 1.2s ease-in, visibility 0s 1.2s; }
+  @media (max-width: 600px) { #sakon { bottom: 375px; } }
+  #sakon.up { visibility: visible; transform: translate(-50%, 0); transition: transform 8s ease-out; }
+  #sakon img { display: block; height: 34vh; margin: auto; border: 3px solid #ffcf5c; border-radius: 16px; }
+  #sakon figcaption { font: 400 3rem/1.4 Chonburi, serif; text-shadow: 0 0 28px #ff5c9d, 0 3px 8px #000; }
+  #sakon.up ~ #big { top: 1%; font-size: clamp(4rem, 14vw, 7rem); }
   #count { font-size: .85rem; color: #c3c7f5; font-variant-numeric: tabular-nums; }
   /* ซองจดหมาย */
   dialog[open] { display: flex; flex-direction: column; align-items: center; }
@@ -96,7 +103,7 @@
   #fortune { width: min(340px, 88vw); margin-bottom: 16px; padding: 16px 20px; border-radius: 10px; background: #fff7e8; color: #3a1420; line-height: 1.7; }
   #fortune b { display: block; font: 400 1.35rem/1.6 Chonburi, serif; color: #a51626; }
   .row.tight { flex-shrink: 0; }
-  @media (prefers-reduced-motion: reduce) { .envelope, .envelope * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .opened ~ #enter { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { #sakon, #sakon.up { transition: none; } .envelope, .envelope * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .opened ~ #enter { transition: none; } }
   /* โหมดแผนที่ */
   .ui { display: flex; flex-direction: column; align-items: center; gap: 8px; }
   body.map #tower-ui, body:not(.map) #map-ui, body:not(.map) #pin { display: none; }
@@ -132,6 +139,7 @@
 </dialog>
 
 <div id="pin" aria-hidden="true"></div>
+<figure id="sakon"><img src="sakon.jpg" alt="กอริลลาชูนิ้วกลาง"><figcaption>ควย</figcaption></figure>
 <main>
   <div class="ui" id="map-ui">
     <h2 id="place" role="status">เคานต์ดาวน์ทั่วไทย</h2>
@@ -821,7 +829,7 @@ function crown(color) {
 /* ---------- โชว์: นับถอยหลังแล้วจัดเต็ม ---------- */
 let clockTime = 0, queue = [], showing = false;
 const at = (delay, run) => queue.push({ time: clockTime + delay, run });
-const big = document.getElementById('big'), startButton = document.getElementById('start');
+const big = document.getElementById('big'), startButton = document.getElementById('start'), sakon = document.getElementById('sakon');
 const volley = n => { for (let i = 0; i < n; i++) at(i * 0.16, () => launchBehind(i / (n - 1) * 2 - 1)); };
 
 /* ---------- เสียงและพลุประกอบเซียมซี ---------- */
@@ -851,6 +859,8 @@ startButton.addEventListener('click', () => {
   setSound(true);
   startButton.disabled = true;
   showing = true;
+  at(0, () => sakon.classList.toggle('up', sakon.dataset.here === 'true'));
+  at(16, () => sakon.classList.remove('up'));
   for (let i = 0; i < 10; i++) at(i, () => { big.textContent = 10 - i; tone(audio.currentTime, 0.25, 0.25, 880, 660); });
   at(10, () => { big.textContent = '2570'; fan(hot); crown(goldFire); volley(9); });
   at(13, () => big.textContent = '');
@@ -984,6 +994,7 @@ function setMode(toMap) {
   startButton.disabled = false;
   startButton.textContent = 'เริ่มโชว์พลุ';
   big.textContent = pin.textContent = '';
+  sakon.classList.remove('up');
   // ย้ายพลุ ควัน และแสงวาบไปอยู่ในฉากที่กำลังดู
   live.fill(undefined);
   for (const f of flashes) f.intensity = 0;
@@ -1013,6 +1024,7 @@ function visit(p) {
   at(still ? 0.1 : 1.3, () => {
     showPlace(p.name);
     setMode(false);
+    sakon.dataset.here = p.name === 'สกลนคร';
     byId('venue').textContent = `${p.name} ${placeText(p)}`;
     startButton.click();
   });
