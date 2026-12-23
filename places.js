@@ -37,7 +37,7 @@ export const looks = {
   กาญจนบุรี: ['bridge'], ตาก: ['cliff', { fall: true, wide: true }], ประจวบคีรีขันธ์: ['sea', { hills: true, huts: true }], เพชรบุรี: ['hillPalace'], ราชบุรี: ['market', { boats: 7 }],
   // ใต้
   กระบี่: ['sea', { karsts: 3 }], ชุมพร: ['sea', { hills: true, cape: true }], ตรัง: ['sea', { karsts: 2, cave: true }], นครศรีธรรมราช: ['chedi', { color: WHITE, tip: GOLD, wide: 1.15 }],
-  นราธิวาส: ['mosque', { color: 0xe7d3a0 }], ปัตตานี: ['mosque', {}], พังงา: ['sea', { nail: true }], พัทลุง: ['lotus', { huts: true }], ภูเก็ต: ['sea', { cape: true }],
+  นราธิวาส: ['sea', { kolae: 3 }], ปัตตานี: ['sea', { color: 0xe8dcc0, kolae: 5 }], พังงา: ['sea', { nail: true }], พัทลุง: ['lotus', { huts: true }], ภูเก็ต: ['sea', { cape: true }],
   ยะลา: ['skywalk'], ระนอง: ['spring'], สงขลา: ['city'], สตูล: ['sea', { karsts: 1, huts: true }], สุราษฎร์ธานี: ['dam', { karsts: true }],
 };
 
@@ -731,12 +731,12 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (const [x, h] of [[-16, 13], [-9, 20], [13, 16]]) karst(g, x, -12, 5, h + 14);
       return 40;
     },
-    sea(g, { color, karsts = 0, nail, hills, huts, city, cape, cave }) {
+    sea(g, { color, karsts = 0, kolae = 0, nail, hills, huts, city, cape, cave }) {
       const beach = color ? lit(color) : sand;
       add(ball(1), beach, 0, -3, 6, g).scale.set(46, 6, 24);
       const foam = add(new THREE.RingGeometry(0.985, 1.03, 90), new THREE.MeshBasicMaterial({ color: 0xbfd4e0, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0.12, 6, g); foam.rotation.x = -PI / 2; foam.scale.set(40, 21, 1);
       const sandAt = (x, z) => -3 + 6 * Math.sqrt(Math.max(0, 1 - (x / 46) ** 2 - ((z - 6) / 24) ** 2));
-      for (let i = 0; i < 9; i++) { // ร่มกับเก้าอี้ผ้าใบ
+      for (let i = 0; i < (kolae ? 0 : 9); i++) { // ร่มกับเก้าอี้ผ้าใบ
         const x = -28 + i * 7, z = 15 - Math.abs(i - 4) * 0.9, y = sandAt(x, z);
         add(cyl(0.07, 0.07, 3.4, 6), wood, x, y + 1.7, z, g); add(faceted(cyl(0.05, 2, 0.9, 10)), lit(pick([0xd83a4a, 0xf0ede4, 0x2f7fc0, 0xffb530])), x, y + 3.5, z, g);
         for (const k of [-1, 1]) { const bed = add(box(0.8, 0.12, 2.2), lit(0xf0ede4), x + k * 0.9, y + 0.55, z + 0.4, g); bed.rotation.x = 0.22; }
@@ -744,6 +744,20 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (let i = 0; i < 26; i++) { const x = rand(-34, 34), z = rand(2, 19); person(g, x, sandAt(x, z), z, rand(0, 6), pick([0xd83a4a, 0xffffff, 0x2f7fc0, 0xffb530, 0x3a9a6a]), false); }
       for (const [x, z] of [[-30, 6], [-22, 14], [-12, 2], [14, 4], [25, 13], [33, 4]]) palm(g, x, z, rand(10, 15));
       for (const [x, z, t] of [[-18, 34, 0.5], [16, 38, -0.7], [44, 30, 1.2], [-46, 30, 1.9]]) boat(g, x, z, t);
+      if (kolae) trees(g, Array.from({ length: 26 }, (_, i) => { const x = -36 + i * 2.9, z = -9 + (i * 5) % 6; return [x, sandAt(x, z), z, rand(4, 6.5)]; })); // แนวต้นไม้หลังหาด
+      for (let i = 0; i < kolae; i++) { // เรือกอและ: ลำเรือทาสีเป็นแถบ หัวท้ายเชิดสูง มีธง
+        const b = new THREE.Group(), [base, band] = [[0xc8302a, 0xffc83a], [0x1f6fb8, 0xfff1d0], [0x1f8a5a, 0xff8a3a], [0xe08a1e, 0x1f6fb8], [0xb02a6a, 0x7fd8e8]][i], paint = lit(band), white = lit(WHITE);
+        const x = (i - (kolae - 1) / 2) * (kolae > 3 ? 13 : 19), z = 13 - Math.abs(x) * 0.12;
+        b.position.set(x, sandAt(x, z) + 0.2, z); b.rotation.y = 0.75 + (i % 2) * 0.25; b.scale.setScalar(kolae > 3 ? 1.55 : 1.9); g.add(b); // ลากขึ้นมาจอดบนหาด
+        add(hull, lit(base, { side: THREE.DoubleSide }), 0, 0, 0, b);
+        const rim = side => Array.from({ length: 23 }, (_, k) => { const t = -0.96 + k * 1.92 / 22; return [side * (1.35 * (1 - Math.abs(t) ** 2.6) + 0.09), 0.95 + 1.5 * Math.abs(t) ** 3, t * 6.2]; });
+        for (const side of [-1, 1]) {
+          const p = rim(side); for (const [drop, inset, c, r] of [[0, 1, paint, 0.09], [0.28, 0.97, white, 0.05], [0.5, 0.92, paint, 0.07]]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x * inset, y - drop, z))), 40, r, 6), c, 0, 0, 0, b);
+          many(b, petal, paint, p.filter((_, k) => k % 2).map(([x, y, z]) => [x * 0.98, y - 0.42, z, side * PI / 2, 0, 0.42])); // ลายกลีบข้างลำ
+        }
+        for (const e of [-1, 1]) limb(b, paint, [0, 2.2, e * 6], [0, 4, e * 6.9], 0.16);
+        limb(b, wood, [0, 0.4, 1], [0, 5.4, 1], 0.06); add(box(0.05, 0.9, 1.6), paint, 0, 4.9, 1.9, b); person(b, 0, 0.35, -2.4, 0.4, base);
+      }
       if (nail) { karst(g, 0, -4, 8, 46, true); karst(g, -46, -30, 20, 44); karst(g, 48, -34, 22, 38); return 48; }
       if (hills || cape) for (const [x, z, r, h] of [[-26, -30, 34, 30], [20, -36, 42, 40]]) hill(g, x, -2, z, r, h, 22);
       if (cape) { add(ball(1), rock, 0, 0, -6, g).scale.set(14, 16, 20); stack(g, lit(WHITE), [[3, 4, 14], [3.6, 3.6, 1, trim], [2, 2, 4, warm], [0.1, 2.6, 4, trim]], 16, 0, 14, -8); }
@@ -852,22 +866,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (const [r, x2] of [[3, 0], [2.5, 0]]) add(new THREE.TorusGeometry(r, 0.3, 8, 30, PI), m, x2, 7.4, 14.9 + r * 0.05, g); for (let i = 0; i < 5; i++) add(box(14 - i * 1.6, 0.4, 1.4), m, 0, 0.2 + i * 0.4, 22 - i * 1.2, g);
       add(box(4, 8, 0.6), wood, 0, 4, 14.8, g); add(box(0.12, 8, 0.2), dark, 0, 4, 15.2, g);
       return 55;
-    },
-    mosque(g, { color = 0xf0ece0 }) {
-      const m = lit(color), dome = lit(0x3f9a5c);
-      add(box(38, 14, 26), m, 0, 7, 0, g);
-      for (let i = -3; i <= 3; i++) { add(box(3, 8, 0.4), warm, i * 5, 5, 13.2, g); add(cyl(1.5, 1.5, 0.4, 16), warm, i * 5, 9, 13.2, g).rotation.x = PI / 2; }
-      const cup = (x, z, r, y) => { add(cyl(r, r, r * 0.6, 24), m, x, y + r * 0.3, z, g); add(ball(r * 1.08), dome, x, y + r * 0.95, z, g).scale.y = 1.12; add(cyl(0.05, 0.3, r * 0.8, 6), trim, x, y + r * 2.4, z, g); };
-      cup(0, 0, 10, 14); for (const x of [-15, 15]) for (const z of [-9, 9]) cup(x, z, 3.4, 14);
-      for (const x of [-25, 25]) { stack(g, m, [[2, 2.6, 34], [3.4, 2.6, 1.4, trim], [1.6, 1.6, 7]], 12, x, 0, 8); add(ball(2.3), dome, x, 43, 8, g); }
-      const crescent = (x, y, z, r) => { const c = add(new THREE.TorusGeometry(r, r * 0.2, 6, 20, PI * 1.5), trim, x, y, z, g); c.rotation.z = -PI / 4 + PI / 2; };
-      crescent(0, 40.6, 0, 1.1); for (const x of [-15, 15]) for (const z of [-9, 9]) crescent(x, 24.2, z, 0.5); for (const x of [-25, 25]) { add(cyl(0.05, 0.2, 3, 6), trim, x, 46, 8, g); crescent(x, 48, 8, 0.6); }
-      for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2, rib = add(new THREE.TorusGeometry(10.9, 0.12, 5, 24, PI / 2), trim, 0, 23.5, 0, g); rib.rotation.y = a; rib.scale.y = 1.12; }
-      many(g, box(1.3, 1.5, 0.8), m, Array.from({ length: 19 }, (_, i) => [-18 + i * 2, 14.8, 12.8])); many(g, box(0.8, 1.5, 1.3), m, Array.from({ length: 26 }, (_, i) => [(i % 2 ? 1 : -1) * 18.7, 14.8, -12 + (i >> 1) * 2]));
-      for (let i = -3; i <= 3; i++) { add(new THREE.TorusGeometry(1.75, 0.22, 8, 20, PI), trim, i * 5, 9, 13.5, g); for (const k of [-1, 1]) add(cyl(0.22, 0.26, 8, 10), lit(WHITE), i * 5 + k * 1.75, 5, 13.6, g); for (const k of [-0.6, 0, 0.6]) add(box(0.1, 8, 0.12), m, i * 5 + k, 5, 13.45, g); for (const y of [3, 5, 7]) add(box(3, 0.1, 0.12), m, i * 5, y, 13.45, g); }
-      for (let i = 0; i < 4; i++) add(box(40 - i, 0.35, 1.4), lit(WHITE), 0, 0.2 + i * 0.35, 18 - i * 1.2, g);
-      add(box(12, 0.7, 17), lit(WHITE), 0, 0.3, 28.5, g); add(box(10.6, 0.1, 15.6), mat(0x0e3038, { roughness: 0.05, metalness: 0.6, envMap: env, envMapIntensity: 0.7 }), 0, 0.7, 28.5, g); // สระน้ำหน้ามัสยิด
-      return 48;
     },
     cubes(g) { // พิพิธภัณฑ์วิทยาศาสตร์: ลูกบาศก์สามลูกตั้งบนมุม
       const art = document.createElement('canvas'); art.width = art.height = 512; const d = art.getContext('2d');
