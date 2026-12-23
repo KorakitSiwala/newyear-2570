@@ -35,7 +35,7 @@ export const looks = {
   กาฬสินธุ์: ['flowers', { color: 0xff7ac0, mixed: true }], ขอนแก่น: ['nineTier'], ชัยภูมิ: ['stones'], นครพนม: ['naga', { heads: 7 }],
   นครราชสีมา: ['statue', { gate: true }], บึงกาฬ: ['naga', { heads: 1, color: 0x2f9e6b }], บุรีรัมย์: ['stadium'],
   มหาสารคาม: ['fair', { pines: true }], มุกดาหาร: ['river', { pavilion: true }], ยโสธร: ['toad'], เลย: ['cliff', { flat: true }],
-  ศรีสะเกษ: ['hall', { wheel: true }], สกลนคร: ['fair', { wheel: true }], สุรินทร์: ['khmer', { towers: 5 }], หนองคาย: ['naga', { heads: 7, color: 0x9aa0a8 }],
+  ศรีสะเกษ: ['hall', { wheel: true }], สกลนคร: ['fair', { wheel: true, finger: true }], สุรินทร์: ['khmer', { towers: 5 }], หนองคาย: ['naga', { heads: 7, color: 0x9aa0a8 }],
   หนองบัวลำภู: ['viewpoint'], อำนาจเจริญ: ['buddha'], อุดรธานี: ['temple', { roof: 0xc2571f }], อุบลราชธานี: ['hall', { roof: 0xc2571f }],
   // เหนือ
   เชียงราย: ['clock', { gold: true }], เชียงใหม่: ['gate', { lanterns: true }], น่าน: ['temple', { roof: 0x8a4a2a }],
@@ -540,6 +540,14 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
     for (const e of [-1, 1]) limb(b, paint, [0, 2.2, e * 6], [0, 4, e * 6.9], 0.16);
     limb(b, wood, [0, 0.4, 1], [0, 5.4, 1], 0.06); add(box(0.05, 0.9, 1.6), paint, 0, 4.9, 1.9, b); person(b, 0, 0.35, -2.4, 0.4, base);
   }
+  function middleFinger(g, x, y, z) { // รูปปั้นมือชูนิ้วกลาง หันหลังมือให้คนดู
+    const h = new THREE.Group(); h.position.set(x, y, z); g.add(h);
+    stack(h, white, [[8, 9, 2], [6.5, 7, 2]], 32); limb(h, trim, [0, 4, 0], [0, 14, 0], 4.4);
+    for (const fx of [-5.4, -1.8, 1.8, 5.2]) { limb(h, trim, [fx * 0.6, 14, 0], [fx, 25, 0.8], 2.5); if (fx !== -1.8) limb(h, trim, [fx, 26.5, 1], [fx, 27, -4], 2.1); }
+    limb(h, trim, [-1.8, 25, 0.8], [-1.8, 35, 0.4], 2.1); limb(h, trim, [-1.8, 35, 0.4], [-1.8, 42, 0], 1.95); limb(h, trim, [-1.8, 42, 0], [-1.8, 47, -0.4], 1.75);
+    add(ball(1, 16, 10), white, -1.8, 47, 1, h).scale.set(1.15, 1.8, 0.5); // เล็บ
+    limb(h, trim, [-5, 14, 0], [-9, 19, 0], 2.2); limb(h, trim, [-9, 19, 0], [-8.6, 24, -1.5], 1.9);
+  }
   const kinds = {
     nineTier(g) { // พระมหาธาตุแก่นนคร เก้าชั้น
       const body = lit(WHITE), roof = lit(0xa8402a);
@@ -917,13 +925,13 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (let i = 0; i < 12; i++) { const a = i * 0.52, k = 1.8 + (i * 7) % 3 * 0.7, x = sin(a) * 15, z = cos(a) * 15; add(box(k, k, k), lit(COLORS[i % 5]), x, k / 2, z, g); add(box(k + 0.1, k + 0.1, 0.4), white, x, k / 2, z, g); }
       stage(g, -29, 0, -8, 0.62); stage(g, 29, 0, -8, 0.62); return 47;
     },
-    fair(g, { pines, wheel: ride, shops: town }) { // ลานตลาดกลางคืน
+    fair(g, { pines, wheel: ride, shops: town, finger }) { // ลานตลาดกลางคืน
       for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) { const x = -32 + i * 8, z = 20 - row * 11; if (Math.abs(x) < 4) continue;
         many(g, cyl(0.1, 0.1, 3.8, 5), wood, [-2.4, 2.4].flatMap(a => [-2, 2].map(b => [x + a, 1.9, z + b]))); add(faceted(cyl(0.1, 4.2, 2.2, 4)), lit(COLORS[(i + row * 2) % 6]), x, 4.8, z, g).rotation.y = PI / 4; add(box(4.6, 1.2, 1.4), wood, x, 0.7, z + 2, g); add(ball(0.32, 8, 6), warm, x, 3.4, z + 1, g); many(g, ball(0.25, 6, 5), lit(COLORS[(i + row) % 5]), Array.from({ length: 10 }, (_, k) => [x - 2 + k * 0.45, 1.5, z + 2.1])); }
       crowd(g, 160, () => [rand(-34, 34), 0, pick([15, 4, -7]) + rand(-1.6, 1.6), rand(0, 6)]);
-      many(g, ball(0.2, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffcf86 }), Array.from({ length: 260 }, (_, i) => { const line = i % 5, k = (i / 5 | 0) / 52; return [-38 + k * 76, 9.5 - 1.8 * Math.abs(sin(k * PI * 4)), 22 - line * 10]; })); stage(g, 0, 0, -24, 0.95);
+      many(g, ball(0.2, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffcf86 }), Array.from({ length: 260 }, (_, i) => { const line = i % 5, k = (i / 5 | 0) / 52; return [-38 + k * 76, 9.5 - 1.8 * Math.abs(sin(k * PI * 4)), 22 - line * 10]; })); if (finger) middleFinger(g, 0, 0, -16); else stage(g, 0, 0, -24, 0.95);
       if (pines) { const list = Array.from({ length: 16 }, (_, i) => [-42 + i * 5.6, -30 - (i % 3) * 3, rand(20, 30)]); many(g, cyl(0.008, 0.018, 1, 7), wood, list.map(([x, z, h]) => [x, h / 2, z, 0, 0, h])); clumps(g, list.flatMap(([x, z, h]) => Array.from({ length: 13 }, (_, k) => { const t = k / 12, r = (1 - t) * h * 0.13; return [x + sin(k * 2.4) * r, h * (0.35 + t * 0.65), z + cos(k * 2.4) * r, k, 0, h * (0.1 - t * 0.055)]; }))); }
-      if (ride) wheel(g, 27, 0, -22, 13); if (town) { shops(g, 6, -26, -32); shops(g, 6, 26, -32); add(box(24, 4, 0.5), sign('INDOCHINA MARKET', '#fff1c0', '#8a1f24', 1024, 170), 0, 21, -23, g); } return ride ? 40 : 30;
+      if (ride) wheel(g, 27, 0, -22, 13); if (town) { shops(g, 6, -26, -32); shops(g, 6, 26, -32); add(box(24, 4, 0.5), sign('INDOCHINA MARKET', '#fff1c0', '#8a1f24', 1024, 170), 0, 21, -23, g); } return finger ? 52 : ride ? 40 : 30;
     },
     oldtown(g, { karsts }) { // ถนนเมืองเก่า ตึกแถวสองฝั่ง
       shops(g, 5, -23, 6, 1.25); shops(g, 5, 23, 6, -1.25); shops(g, 4, -24, -20, 0.35); shops(g, 4, 24, -20, -0.35);
