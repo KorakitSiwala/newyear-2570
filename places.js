@@ -2,43 +2,61 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// สถานที่จัดงานเคานต์ดาวน์ที่มีข่าวยืนยัน [สถานที่, ปีที่จัด] จังหวัดอื่นใช้จุดเด่นของจังหวัดแทน
+// สถานที่ที่มีข่าวหรือประกาศว่าจัดงานเคานต์ดาวน์ [สถานที่, ปีที่ต้อนรับ] จังหวัดที่หาหลักฐานไม่พบใช้จุดเด่นของจังหวัดแทน
 export const venues = {
   ร้อยเอ็ด: ['หอโหวด 101', 2569], บึงกาฬ: ['ถนนข้าวเม่าริมโขง', 2570], นครราชสีมา: ['ลานหน้าศาลากลางจังหวัด', 2570],
   ขอนแก่น: ['บึงแก่นนคร', 2570], อุดรธานี: ['ทุ่งศรีเมือง', 2570], หนองคาย: ['ริมแม่น้ำโขง', 2570], นครพนม: ['ริมฝั่งโขง', 2570],
-  บุรีรัมย์: ['ช้าง อารีนา', 2569], พะเยา: ['ลานอนุสาวรีย์พ่อขุนงำเมือง', 2569], กรุงเทพมหานคร: ['ไอคอนสยาม', 2570],
-  ชลบุรี: ['ชายหาดพัทยา', 2570], สงขลา: ['สี่แยกโอเดียน หาดใหญ่', 2569], นราธิวาส: ['สวนสาธารณะสิรินธร สุไหงโก-ลก', 2569],
+  บุรีรัมย์: ['ช้าง อารีนา', 2569], กาฬสินธุ์: ['สวนสาธารณะเกาะมหาราช', 2569], ชัยภูมิ: ['มอหินขาว', 2570], มหาสารคาม: ['ตลาดต้นสน', 2568],
+  มุกดาหาร: ['ท่าน้ำตลาดอินโดจีน', 2569], ศรีสะเกษ: ['สนามหน้าศาลากลางจังหวัด', 2569], อุบลราชธานี: ['หน้าศาลากลางจังหวัด', 2569],
+  สกลนคร: ['ลานมิ่งเมือง', 2561], หนองบัวลำภู: ['ภูพานน้อย', 2565],
+  พะเยา: ['ลานอนุสาวรีย์พ่อขุนงำเมือง', 2569], เชียงราย: ['หอนาฬิกาเฉลิมพระเกียรติ', 2569], เชียงใหม่: ['ข่วงประตูท่าแพ', 2569],
+  น่าน: ['กาดข่วงเมืองน่าน', 2569], ลำปาง: ['ห้าแยกหอนาฬิกา', 2569], แพร่: ['ข่วงประตูชัย', 2563],
+  กรุงเทพมหานคร: ['ไอคอนสยาม', 2570], กำแพงเพชร: ['สวนสิริจิตอุทยาน ริมปิง', 2569], พิษณุโลก: ['สวนกลางเมือง', 2569],
+  นครนายก: ['ลานท้ายเขื่อนขุนด่านปราการชล', 2569], นครปฐม: ['เซ็นทรัล ศาลายา', 2570], นครสวรรค์: ['หน้าเซ็นทรัล นครสวรรค์', 2570],
+  นนทบุรี: ['เซ็นทรัล เวสต์เกต', 2570], ปทุมธานี: ['ฟิวเจอร์พาร์ค รังสิต', 2570], พระนครศรีอยุธยา: ['วัดพระศรีสรรเพชญ์', 2570],
+  พิจิตร: ['บึงสีไฟ', 2569], เพชรบูรณ์: ['จุดชมวิวเขาค้อ', 2570], ลพบุรี: ['สนามโรงเรียนพิบูลวิทยาลัย', 2569],
+  สมุทรปราการ: ['ลานหน้าศาลากลางจังหวัด', 2568], สมุทรสงคราม: ['สะพานแขวน อัมพวา', 2567], สมุทรสาคร: ['หน้าเซ็นทรัล มหาชัย', 2570],
+  สุโขทัย: ['วัดมหาธาตุ อุทยานประวัติศาสตร์', 2570], สุพรรณบุรี: ['หอคอยบรรหาร-แจ่มใส', 2567], อ่างทอง: ['สะพานแขวนอ่างทอง', 2570],
+  อุทัยธานี: ['ลานสะแกกรัง', 2568], กาญจนบุรี: ['ลานข้าง อบจ.กาญจนบุรี', 2570], ราชบุรี: ['ริมเขื่อนรัฐประชาพัฒนา', 2569],
+  ประจวบคีรีขันธ์: ['สะพานสราญวิถี', 2567], เพชรบุรี: ['หาดชะอำ', 2570],
+  ชลบุรี: ['ชายหาดพัทยา', 2570], จันทบุรี: ['เซ็นทรัล จันทบุรี', 2570], ระยอง: ['เซ็นทรัล ระยอง', 2570],
+  ปราจีนบุรี: ['เวโรน่า แอท ทับลาน', 2567], สระแก้ว: ['ลานศูนย์การค้าอินโดจีน อรัญประเทศ', 2563],
+  สงขลา: ['สี่แยกโอเดียน หาดใหญ่', 2569], นราธิวาส: ['สวนสาธารณะสิรินธร สุไหงโก-ลก', 2569], กระบี่: ['ลานประติมากรรมปูดำ', 2570],
+  ชุมพร: ['เนินทรายงาม', 2566], ตรัง: ['หอนาฬิกาตรัง', 2567], นครศรีธรรมราช: ['ศาลหลักเมือง สนามหน้าเมือง', 2570],
+  ปัตตานี: ['ริมแม่น้ำปัตตานี', 2569], พังงา: ['จัตุรัสเมืองพังงา', 2570], พัทลุง: ['เขาเจียก', 2570], ภูเก็ต: ['หาดป่าตอง', 2570],
+  ยะลา: ['สวนน้ำเทศบาลเมืองเบตง', 2569], ระนอง: ['อ่างเก็บน้ำคลองหาดส้มแป้น', 2569], สตูล: ['ย่านเมืองเก่าสตูล', 2569],
+  สุราษฎร์ธานี: ['ศาลหลักเมือง ริมแม่น้ำตาปี', 2567],
 };
 
 // จังหวัด: [แบบฉาก, ตัวเลือก]
 const GOLD = 0xe0a63a, BRONZE = 0x8a6a3a, STONE = 0x9c6a52, WHITE = 0xe9e4d8, GREY = 0x77736c;
 export const looks = {
   // อีสาน
-  กาฬสินธุ์: ['dino'], ขอนแก่น: ['nineTier'], ชัยภูมิ: ['flowers', { color: 0xff7ac0 }], นครพนม: ['naga', { heads: 7 }],
+  กาฬสินธุ์: ['flowers', { color: 0xff7ac0, mixed: true }], ขอนแก่น: ['nineTier'], ชัยภูมิ: ['stones'], นครพนม: ['naga', { heads: 7 }],
   นครราชสีมา: ['statue', { gate: true }], บึงกาฬ: ['naga', { heads: 1, color: 0x2f9e6b }], บุรีรัมย์: ['stadium'],
-  มหาสารคาม: ['that', { color: 0xd8b98a, wide: 1.35 }], มุกดาหาร: ['glassTower'], ยโสธร: ['toad'], เลย: ['cliff', { flat: true }],
-  ศรีสะเกษ: ['cliff', { edge: true }], สกลนคร: ['that', { color: WHITE }], สุรินทร์: ['khmer', { towers: 5 }], หนองคาย: ['naga', { heads: 7, color: 0x9aa0a8 }],
-  หนองบัวลำภู: ['cliff', { cave: true }], อำนาจเจริญ: ['buddha'], อุดรธานี: ['temple', { roof: 0xc2571f }], อุบลราชธานี: ['cliff', { edge: true, color: 0xa86a42 }],
+  มหาสารคาม: ['fair', { pines: true }], มุกดาหาร: ['river', { pavilion: true }], ยโสธร: ['toad'], เลย: ['cliff', { flat: true }],
+  ศรีสะเกษ: ['hall', { wheel: true }], สกลนคร: ['fair', { wheel: true }], สุรินทร์: ['khmer', { towers: 5 }], หนองคาย: ['naga', { heads: 7, color: 0x9aa0a8 }],
+  หนองบัวลำภู: ['viewpoint'], อำนาจเจริญ: ['buddha'], อุดรธานี: ['temple', { roof: 0xc2571f }], อุบลราชธานี: ['hall', { roof: 0xc2571f }],
   // เหนือ
-  เชียงราย: ['temple', { roof: 0xf2f4fa, wall: 0xf2f4fa }], เชียงใหม่: ['chedi', { color: GOLD }], น่าน: ['temple', { roof: 0x8a4a2a }],
-  พะเยา: ['statue', { color: BRONZE }], แพร่: ['chedi', { color: GOLD, octagon: true }], แม่ฮ่องสอน: ['lake'], ลำปาง: ['chedi', { color: 0xc98f4a }],
+  เชียงราย: ['clock', { gold: true }], เชียงใหม่: ['gate', { lanterns: true }], น่าน: ['temple', { roof: 0x8a4a2a }],
+  พะเยา: ['statue', { color: BRONZE }], แพร่: ['gate', { color: 0xb8a888 }], แม่ฮ่องสอน: ['lake'], ลำปาง: ['clock', { color: 0xf0ece0 }],
   ลำพูน: ['chedi', { color: GOLD, halls: true }], อุตรดิตถ์: ['statue', { swords: 2 }],
   // กลาง
-  กรุงเทพมหานคร: ['city', { river: true }], กำแพงเพชร: ['chedi', { color: STONE, ruin: true }], ชัยนาท: ['dam'], นครนายก: ['dam', { tall: true }],
-  นครปฐม: ['chedi', { color: 0xd98a35, wide: 1.4 }], นครสวรรค์: ['lotus'], นนทบุรี: ['chedi', { color: WHITE, tilt: 0.08 }], ปทุมธานี: ['cubes'],
-  พระนครศรีอยุธยา: ['khmer', { towers: 5, color: 0x9a5a3e }], พิจิตร: ['crocodile'], พิษณุโลก: ['buddha', { roof: true }], เพชรบูรณ์: ['buddha', { color: 0xf4f4f0, stack: 5 }],
-  ลพบุรี: ['khmer', { towers: 3, row: true }], สมุทรปราการ: ['temple', { roof: 0xc9862a, big: true }], สมุทรสงคราม: ['market'], สมุทรสาคร: ['market', { boats: 9 }],
+  กรุงเทพมหานคร: ['city', { river: true }], กำแพงเพชร: ['river', { park: true }], ชัยนาท: ['dam'], นครนายก: ['dam', { tall: true }],
+  นครปฐม: ['mall', { name: 'SALAYA', tint: 0xd8a040, form: 1 }], นครสวรรค์: ['mall', { name: 'NAKHON SAWAN', tint: 0xc23a4a, form: 0 }], นนทบุรี: ['mall', { name: 'WESTGATE', tint: 0x3a7fd0, form: 2 }], ปทุมธานี: ['mall', { name: 'RANGSIT', tint: 0x8a4ad0, form: 1 }],
+  พระนครศรีอยุธยา: ['trio'], พิจิตร: ['crocodile'], พิษณุโลก: ['xmas'], เพชรบูรณ์: ['viewpoint', { turbines: true }],
+  ลพบุรี: ['balloons'], สมุทรปราการ: ['hall', { tower: true }], สมุทรสงคราม: ['river', { hang: true, fall: true, houses: true }], สมุทรสาคร: ['mall', { name: 'MAHACHAI', tint: 0x2aa0a8, form: 2 }],
   สระบุรี: ['temple', { mondop: true }], สิงห์บุรี: ['statue', { figures: 5, swords: 1 }], สุโขทัย: ['chedi', { color: STONE, lotus: true, ruin: true }],
-  สุพรรณบุรี: ['lotus', { pavilion: true }], อ่างทอง: ['buddha', { size: 1.5 }], อุทัยธานี: ['cliff', { cave: true, palms: true }],
+  สุพรรณบุรี: ['viewtower'], อ่างทอง: ['river', { hang: true, color: GOLD }], อุทัยธานี: ['river', { rafts: true, houses: true }],
   // ตะวันออก
-  จันทบุรี: ['church'], ฉะเชิงเทรา: ['temple', { roof: 0xf0ede4, big: true, spire: true }], ชลบุรี: ['sea', { city: true }], ตราด: ['sea', { hills: true }],
-  ปราจีนบุรี: ['cliff', { flat: true, fall: true }], ระยอง: ['sea', { color: 0xf3ead2, hills: true, huts: true }], สระแก้ว: ['khmer', { towers: 1 }],
+  จันทบุรี: ['mall', { name: 'CHANTHABURI', tint: 0xe07a2a, form: 0 }], ฉะเชิงเทรา: ['temple', { roof: 0xf0ede4, big: true, spire: true }], ชลบุรี: ['sea', { city: true }], ตราด: ['island'],
+  ปราจีนบุรี: ['village'], ระยอง: ['mall', { name: 'RAYONG', tint: 0x2f9a6a, form: 1 }], สระแก้ว: ['fair', { shops: true }],
   // ตะวันตก
-  กาญจนบุรี: ['bridge'], ตาก: ['cliff', { fall: true, wide: true }], ประจวบคีรีขันธ์: ['sea', { hills: true, huts: true }], เพชรบุรี: ['hillPalace'], ราชบุรี: ['market', { boats: 7 }],
+  กาญจนบุรี: ['hall', { roof: 0x2f6a4a, wheel: true, drones: true }], ตาก: ['cliff', { fall: true, wide: true }], ประจวบคีรีขันธ์: ['pier'], เพชรบุรี: ['strand'], ราชบุรี: ['river', { bridges: true }],
   // ใต้
-  กระบี่: ['sea', { karsts: 3 }], ชุมพร: ['sea', { hills: true, cape: true }], ตรัง: ['sea', { karsts: 2, cave: true }], นครศรีธรรมราช: ['chedi', { color: WHITE, tip: GOLD, wide: 1.15 }],
-  นราธิวาส: ['sea', { kolae: 3 }], ปัตตานี: ['sea', { color: 0xe8dcc0, kolae: 5 }], พังงา: ['sea', { nail: true }], พัทลุง: ['lotus', { huts: true }], ภูเก็ต: ['sea', { cape: true }],
-  ยะลา: ['skywalk'], ระนอง: ['spring'], สงขลา: ['city'], สตูล: ['sea', { karsts: 1, huts: true }], สุราษฎร์ธานี: ['dam', { karsts: true }],
+  กระบี่: ['crab'], ชุมพร: ['dune'], ตรัง: ['clock', { color: 0xe8d8b0, roof: 0x5a4a9a, round: true }], นครศรีธรรมราช: ['shrine'],
+  นราธิวาส: ['park'], ปัตตานี: ['river', { kolae: true, shops: true }], พังงา: ['oldtown', { karsts: true }], พัทลุง: ['peak'], ภูเก็ต: ['bay'],
+  ยะลา: ['park', { fountain: true }], ระนอง: ['lake', { camp: true }], สงขลา: ['city'], สตูล: ['oldtown'], สุราษฎร์ธานี: ['river', { shrine: true }],
 };
 
 // จอสัมผัส (มือถือ แท็บเล็ต) วาดแบบเบา: คนและใบไม้น้อยลง ลายละเอียดน้อยลง
@@ -116,7 +134,7 @@ function dress(material, skin) {
 }
 
 // ฉากที่อยู่บนน้ำ ไม่ใช้เกาะกลางบึง
-const ON_WATER = new Set(['sea', 'market', 'bridge', 'lotus', 'lake', 'dam']);
+const ON_WATER = new Set(['sea', 'market', 'bridge', 'lotus', 'lake', 'dam', 'river', 'crab', 'bay', 'pier', 'strand', 'dune', 'island']);
 export const onWater = name => ON_WATER.has(looks[name]?.[0]);
 
 export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
@@ -286,14 +304,14 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
     skull = part(ball(0.17, 7, 5), 0, 1.86), arm = [-1, 1].map(s => part(new THREE.CapsuleGeometry(0.07, 0.62, 1, 4), s * 0.38, 1.85, -s * 0.22));
   const krathong = lit(0x3f7a3a);
   function grounds(g, land, kind) {
-    if (kind === 'sea') return;
+    if (['sea', 'bay', 'pier', 'strand', 'dune', 'island'].includes(kind)) return; // ทะเลมีคลื่น ไม่ลอยกระทง
     if (!land) { // กระทงลอยน้ำ
       const spots = Array.from({ length: 70 }, () => { const a = rand(-1.3, 1.3), r = rand(48, 120); return [sin(a) * r, 0.15, cos(a) * r, rand(0, 6), 0, rand(0.7, 1.2)]; });
       many(g, petal, krathong, spots.flatMap(([x, y, z, , , k]) => Array.from({ length: 8 }, (_, i) => [x + sin(i * PI / 4) * 0.7 * k, y, z + cos(i * PI / 4) * 0.7 * k, i * PI / 4, 0.7, k])));
       many(g, ball(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc26a }), spots.map(([x, y, z]) => [x, y + 0.75, z]));
       return;
     }
-    const wild = ['cliff', 'flowers', 'hillPalace', 'skywalk', 'spring', 'dino'].includes(kind);
+    const wild = ['cliff', 'flowers', 'stones', 'viewpoint', 'peak'].includes(kind);
     const lawn = add(new THREE.CircleGeometry(61.5, 72), lit(0x2c5226, { skin: 'leaves', roughness: 1 }), 0, 0.06, 0, g); lawn.rotation.x = -PI / 2;
     if (!wild) { const plaza = add(new THREE.CircleGeometry(40, 72), lit(0xa89a86, { skin: 'paving' }), 0, 0.14, 0, g); plaza.rotation.x = -PI / 2; }
     const walk = add(new THREE.RingGeometry(wild ? 41 : 43, 60.5, 72, 1, -PI / 2 - 1.3 + PI, 2.6), lit(0x8d8478, { skin: 'paving' }), 0, 0.1, 0, g); walk.rotation.x = -PI / 2; walk.rotation.z = PI;
@@ -306,6 +324,15 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
     many(g, cyl(0.1, 0.18, 6, 8), dark, Array.from({ length: 10 }, (_, i) => [(i < 5 ? -1 : 1) * 10, 3, 24 + (i % 5) * 9])); // เสาไฟสองข้างทางเข้า
     many(g, ball(0.45, 10, 8), warm, Array.from({ length: 10 }, (_, i) => [(i < 5 ? -1 : 1) * 10, 6.3, 24 + (i % 5) * 9]));
   }
+  function crowd(g, n, place) { // place คืน [x, y, z, หันหน้า]
+    const spots = Array.from({ length: Math.round(n * (lite ? 0.42 : 1)) }, () => { const [x, y, z, turn] = place(); return [x, y, z, turn + rand(-0.5, 0.5), 0, rand(0.95, 1.2)]; });
+    const c = new THREE.Color(), cheering = spots.filter((_, i) => i % 3 === 0);
+    const paint = (mesh, run) => { for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, run(i)); };
+    paint(many(g, torso, cloth, spots), () => c.setHSL(Math.random(), rand(0.05, 0.5), rand(0.06, 0.32)));
+    for (const l of leg) paint(many(g, l, cloth, spots), i => c.setHSL(0.6, 0.25, 0.04 + (i % 5) * 0.02));
+    paint(many(g, skull, cloth, spots), () => c.setHSL(0.06, 0.3, rand(0.02, 0.07))); // หันหลังให้เรา เห็นเป็นผม
+    for (const l of arm) paint(many(g, l, cloth, cheering), () => c.setHSL(0.07, 0.4, rand(0.25, 0.45)));
+  }
   function festival(g, land) {
     const beams = g.userData.beams = [];
     [0x7fb4ff, 0xff8ad0, 0xffd27a, 0x8affc8].forEach((color, i) => {
@@ -313,13 +340,7 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (const s of [-1, 1]) { const b = add(beam, light, s * (16 + i * 11), 0, -34, g); add(cyl(0.9, 0.6, 1.4, 12), dark, b.position.x, 0.6, -34, g); b.userData = { side: s, lean: 0.1 + i * 0.13, phase: i * 0.8 }; beams.push(b); }
     });
     if (!land) return;
-    const spots = Array.from({ length: lite ? 380 : 900 }, () => { const a = rand(-1.25, 1.25), r = rand(42, 60.5); return [sin(a) * r, 0, cos(a) * r, a + PI + rand(-0.5, 0.5), 0, rand(0.95, 1.2)]; });
-    const c = new THREE.Color(), cheering = spots.filter((_, i) => i % 3 === 0);
-    const paint = (mesh, run) => { for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, run(i)); };
-    paint(many(g, torso, cloth, spots), () => c.setHSL(Math.random(), rand(0.05, 0.5), rand(0.06, 0.32)));
-    for (const l of leg) paint(many(g, l, cloth, spots), i => c.setHSL(0.6, 0.25, 0.04 + (i % 5) * 0.02));
-    paint(many(g, skull, cloth, spots), () => c.setHSL(0.06, 0.3, rand(0.02, 0.07))); // หันหลังให้เรา เห็นเป็นผม
-    for (const l of arm) paint(many(g, l, cloth, cheering), () => c.setHSL(0.07, 0.4, rand(0.25, 0.45)));
+    crowd(g, 900, () => { const a = rand(-1.25, 1.25), r = rand(42, 60.5); return [sin(a) * r, 0, cos(a) * r, a + PI]; });
     for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { // ร้านค้าหลังคาผ้าใบ
       const a = s * (1.35 + i * 0.17), x = sin(a) * 50, z = cos(a) * 50, tent = new THREE.Group();
       tent.position.set(x, 0, z); tent.rotation.y = a + PI; g.add(tent);
@@ -462,24 +483,64 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
     });
   }
 
+  const white = lit(WHITE), brick = lit(0x9a5a3e), steel = lit(0xc8ced8), pave = lit(0xa89a86, { skin: 'paving' });
+  const COLORS = [0xd83a4a, 0xffb530, 0x2f7fc0, 0x3a9a6a, 0xb06af0, 0xf0ede4];
+  function stage(g, x, y, z, k = 1) { // เวทีกับจอ LED
+    const t = new THREE.Group(); t.position.set(x, y, z); t.scale.setScalar(k); g.add(t);
+    add(box(30, 2, 13), dark, 0, 1, 5, t); add(box(25, 12, 0.8), sign('COUNTDOWN 2570', '#ffe08a', '#4a1a8a', 1024, 490), 0, 9, 0, t);
+    for (const s2 of [-1, 1]) { add(box(1, 17, 1), steel, s2 * 15, 8.5, 10, t); add(box(1, 17, 1), steel, s2 * 15, 8.5, 0, t); for (let i = 0; i < 5; i++) add(box(2.2, 1.6, 1.6), dark, s2 * 16.8, 7 + i * 1.7, 7, t); }
+    for (const z2 of [0, 10]) add(box(31, 0.8, 0.8), steel, 0, 17, z2, t); many(t, cyl(0.4, 0.55, 0.8, 8), warm, Array.from({ length: 13 }, (_, i) => [-13 + i * 2.2, 16.3, 10]));
+    for (const [px, c] of [[-5, 0xc03030], [0, 0xffffff], [5, 0x2f6fb5]]) person(t, px, 2, 7, 0, c, false);
+  }
+  function shops(g, n, x, z, turn = 0, y = 0) { // ตึกแถวสองชั้น
+    const row = new THREE.Group(); row.position.set(x, y, z); row.rotation.y = turn; g.add(row); const lights = [], frames = [];
+    for (let i = 0; i < n; i++) {
+      const px = (i - (n - 1) / 2) * 6.4, h = 9 + (i * 5) % 4, m = lit([0xe8d2a8, 0xd8a08a, 0xa8c4b8, 0xe4dcc8, 0xb8c0d8][i % 5]);
+      add(box(6.2, h, 8), m, px, h / 2, 0, row); add(box(6.6, 0.6, 8.6), white, px, h, 0, row); add(box(3, 1.4, 0.4), m, px, h + 0.9, 4, row);
+      const shade = add(box(6, 0.2, 2.6), lit(COLORS[i % 5]), px, 4.2, 5.1, row); shade.rotation.x = 0.35;
+      lights.push([px - 1.5, 6.8, 4.05], [px, 6.8, 4.05], [px + 1.5, 6.8, 4.05]); frames.push([px, 1.9, 4.05]);
+    }
+    many(row, box(0.95, 2.1, 0.12), warm, lights); many(row, box(4.8, 3.2, 0.12), warm, frames);
+  }
+  function wheel(g, x, y, z, r) { // ชิงช้าสวรรค์
+    const w = new THREE.Group(); w.position.set(x, y + r + 3, z); g.add(w); const spokes = [], cabins = [];
+    for (const d of [-1.2, 1.2]) { add(new THREE.TorusGeometry(r, 0.18, 6, 48), steel, 0, 0, d, w); for (const s2 of [-1, 1]) limb(w, steel, [s2 * r * 0.5, -r - 3, d * 1.6], [0, 0, d * 1.6], 0.3); }
+    many(w, ball(0.26, 6, 5), new THREE.MeshBasicMaterial({ color: 0xff7ad0 }), Array.from({ length: 48 }, (_, i) => [sin(i * PI / 24) * r, cos(i * PI / 24) * r, 1.5]));
+    for (let i = 0; i < 12; i++) { const a = i * PI / 6; for (let k = 1; k < 9; k++) spokes.push([sin(a) * r * k / 9, cos(a) * r * k / 9, 1.3]); add(box(2, 2, 2), lit(COLORS[i % 5]), sin(a) * r, cos(a) * r - 1.4, 0, w); limb(w, steel, [0, 0, 0], [sin(a) * r, cos(a) * r, 0], 0.09); }
+    many(w, ball(0.18, 6, 4), warm, spokes);
+  }
+  function tents(g, list) { for (const [x, y, z, c] of list) { const t = add(faceted(cyl(0.05, 2.6, 2.7, 4)), lit(c), x, y + 1.35, z, g); t.rotation.y = PI / 4; add(faceted(cyl(0.02, 1, 1.6, 3)), warm, x, y + 0.8, z + 1.5, g); } }
+  function lamps(g, list, h = 6) { many(g, cyl(0.09, 0.16, h, 6), dark, list.map(([x, y, z]) => [x, y + h / 2, z])); many(g, ball(0.42, 10, 8), warm, list.map(([x, y, z]) => [x, y + h + 0.3, z])); }
+  function sala(g, x, y, z, w = 8, tiles) { // ศาลาไทยโล่ง
+    const p = new THREE.Group(); p.position.set(x, y, z); g.add(p);
+    add(box(w + 1.4, 0.8, w), white, 0, 0.4, 0, p); many(p, cyl(0.25, 0.3, 5, 8), white, [-1, 0, 1].flatMap(a => [-1, 1].map(b => [a * w * 0.44, 3.2, b * w * 0.4])));
+    gable(w + 2.4, w * 0.45, w + 1.6, 5.6, p, tiles); add(ball(0.4, 8, 6), warm, 0, 4.8, 0, p);
+  }
+  function shrine(g, x, y, z, k = 1) { // ศาลหลักเมือง: เรือนประธานยอดปรางค์กับศาลบริวาร
+    const c = new THREE.Group(); c.position.set(x, y, z); c.scale.setScalar(k); g.add(c);
+    for (const [px, pz, q] of [[0, 0, 1], [-15, -9, 0.5], [15, -9, 0.5], [-15, 9, 0.5], [15, 9, 0.5]]) {
+      const b = new THREE.Group(); b.position.set(px, 0, pz); b.scale.setScalar(q); c.add(b);
+      let top = stack(b, white, [[11, 12, 1.4], [9.6, 10.4, 1.4], [7.6, 8, 11], [9, 8, 1, trim]], 4);
+      for (let i = 0; i < 4; i++) { const r = 7.4 - i * 1.5; fringe(b, trim, r, top + 1.6, 7 - i, 1.5, true); top = stack(b, white, [[r * 0.8, r, 2.2], [r * 0.9, r * 0.86, 0.5, trim]], 4, 0, top); }
+      top = stack(b, trim, [[1.3, 2.2, 2.6], [0.7, 1.6, 2.4], [0.05, 0.6, 5]], 16, 0, top);
+      for (let i = 0; i < 4; i++) { const a = i * PI / 2, d = new THREE.Group(); d.rotation.y = a; b.add(d); add(box(3.4, 7, 0.3), warm, 0, 6.4, 5.7, d); add(box(4.4, 0.6, 1), trim, 0, 10, 5.7, d); add(faceted(cyl(0.1, 2.6, 2.6, 4)), trim, 0, 11.6, 5.8, d).rotation.y = PI / 4; }
+    }
+  }
+  function kolae(g, i, x, y, z, k) {
+    // เรือกอและ: ลำเรือทาสีเป็นแถบ หัวท้ายเชิดสูง มีธง
+
+    const b = new THREE.Group(), [base, band] = [[0xc8302a, 0xffc83a], [0x1f6fb8, 0xfff1d0], [0x1f8a5a, 0xff8a3a], [0xe08a1e, 0x1f6fb8], [0xb02a6a, 0x7fd8e8]][i], paint = lit(band), white = lit(WHITE);
+    b.position.set(x, y, z); b.rotation.y = 0.75 + (i % 2) * 0.25; b.scale.setScalar(k); g.add(b);
+    add(hull, lit(base, { side: THREE.DoubleSide }), 0, 0, 0, b);
+    const rim = side => Array.from({ length: 23 }, (_, k) => { const t = -0.96 + k * 1.92 / 22; return [side * (1.35 * (1 - Math.abs(t) ** 2.6) + 0.09), 0.95 + 1.5 * Math.abs(t) ** 3, t * 6.2]; });
+    for (const side of [-1, 1]) {
+      const p = rim(side); for (const [drop, inset, c, r] of [[0, 1, paint, 0.09], [0.28, 0.97, white, 0.05], [0.5, 0.92, paint, 0.07]]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x * inset, y - drop, z))), 40, r, 6), c, 0, 0, 0, b);
+      many(b, petal, paint, p.filter((_, k) => k % 2).map(([x, y, z]) => [x * 0.98, y - 0.42, z, side * PI / 2, 0, 0.42])); // ลายกลีบข้างลำ
+    }
+    for (const e of [-1, 1]) limb(b, paint, [0, 2.2, e * 6], [0, 4, e * 6.9], 0.16);
+    limb(b, wood, [0, 0.4, 1], [0, 5.4, 1], 0.06); add(box(0.05, 0.9, 1.6), paint, 0, 4.9, 1.9, b); person(b, 0, 0.35, -2.4, 0.4, base);
+  }
   const kinds = {
-    that(g, { color, wide = 1 }) { // พระธาตุทรงบัวเหลี่ยมแบบอีสาน
-      const m = lit(color), w = r => r * wide;
-      const top = stack(g, m, [[w(18), w(19), 2], [w(14), w(15), 3], [w(9), w(9.5), 13], [w(11), w(9.5), 1.5, trim], [w(7), w(8), 7], [w(8.5), w(7), 1.2, trim],
-        [w(6.5), w(4), 6], [w(4), w(6.5), 6], [w(1.4), w(4), 14], [0.3, w(1.4), 10, trim]], 4);
-      [[15, 5], [11, 19.5], [8.5, 27.7], [6.5, 33.7]].forEach(([r, y], i) => fringe(g, i % 2 ? trim : m, w(r), y, 11 - i, w(1.7), true));
-      for (let side = 0; side < 4; side++) for (const k of [-1, 1]) for (const [r, y, h] of [[9.3, 5, 13], [7.6, 19.5, 7]]) { // เสาติดผนังและลายก้านขด
-        const a = side * PI / 2, d = w(r) * 0.707; add(box(w(1.3), h, 0.7), m, sin(a) * d + cos(a) * k * d * 0.82, y + h / 2, cos(a) * d - sin(a) * k * d * 0.82, g).rotation.y = a;
-      }
-      for (let i = 0; i < 6; i++) add(cyl(w(1.8 - i * 0.25), w(2 - i * 0.25), 0.4, 20), trim, 0, 60 + i * 1.6, 0, g);
-      for (const s of [-1, 1]) for (const z of [-1, 1]) { add(box(25 * wide, 2.4, 0.8), m, 0, 1.2, z * 21 * wide, g); add(box(0.8, 2.4, 42 * wide), m, s * 21 * wide, 1.2, 0, g); }
-      fringe(g, m, w(29.7), 2.4, 16, 1.3, true);
-      for (const [x, z, r] of [[0, 1, 0], [1, 0, PI / 2], [0, -1, PI], [-1, 0, -PI / 2]]) {
-        fringe(g, trim, 1.6, 14.2, 7, 2.2, false, x * w(6.6), z * w(6.6), 0); const door = add(box(4, 8, 0.6), trim, x * w(6.6), 9, z * w(6.6), g); door.rotation.y = r;
-      }
-      for (const x of [-1, 1]) for (const z of [-1, 1]) stack(g, m, [[2, 2, 4], [0.1, 1.6, 7, trim]], 4, x * w(12), 2, z * w(12));
-      return top;
-    },
     nineTier(g) { // พระมหาธาตุแก่นนคร เก้าชั้น
       const body = lit(WHITE), roof = lit(0xa8402a);
       let y = stack(g, body, [[21, 22, 3]], 4);
@@ -633,16 +694,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       }
       return y + 50;
     },
-    glassTower(g) { // หอแก้วมุกดาหาร
-      const m = lit(WHITE);
-      let y = stack(g, m, [[17, 18, 6], [18.5, 18.5, 1.2, trim], [13, 14, 6], [3.6, 5, 44], [9, 4, 4], [10, 10, 1, trim], [9, 9, 5, warm], [10, 10, 1, trim], [3, 9, 3]], 32);
-      many(g, box(0.5, 44, 0.5), m, Array.from({ length: 12 }, (_, i) => [sin(i * PI / 6) * 4.5, 35, cos(i * PI / 6) * 4.5, i * PI / 6]));
-      many(g, box(1.6, 4, 0.3), warm, Array.from({ length: 28 }, (_, i) => [sin(i * PI / 14) * 17.8, 3, cos(i * PI / 14) * 17.8, i * PI / 14]));
-      many(g, box(0.25, 5, 0.3), dark, Array.from({ length: 32 }, (_, i) => [sin(i * PI / 16) * 9.05, 64.6, cos(i * PI / 16) * 9.05, i * PI / 16]));
-      fringe(g, trim, 18.3, 7, 40, 1.6); fringe(g, trim, 10, 61.8, 30, 1.2);
-      add(ball(5.5), mat(0xbfe6ff, { emissive: 0x3a6a88, metalness: 0.4, roughness: 0.1 }), 0, y + 5, 0, g);
-      return stack(g, trim, [[0.1, 0.8, 8]], 8, 0, y + 10);
-    },
     stadium(g) { // ช้าง อารีนา
       const blue = lit(0x1c3f9a), led = new THREE.MeshBasicMaterial({ color: 0x4f8cff });
       const oval = (geo, m, y) => { const o = add(geo, m, 0, y, 0, g); o.scale.x = 1.25; return o; };
@@ -683,19 +734,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (let i = 0; i < 26; i++) add(ball(0.9, 8, 6), trim, sin(i * 2.4) * 11, 22 + (i * 5) % 14, -8 - cos(i) * 2, g);
       return 48;
     },
-    dino(g) { // ภูกุ้มข้าว: ซอโรพอด
-      const m = lit(0x7f8a5a, { skin: 'scales' });
-      const line = [[-34, 6, 0], [-22, 13, -2], [-9, 19, 0], [3, 20, 0], [12, 25, 1], [18, 38, 2], [22, 48, 3], [28, 50, 4]].map(p => new THREE.Vector3(...p));
-      const curve = new THREE.CatmullRomCurve3(line), width = t => 0.5 + 8 * Math.exp(-(((t - 0.42) / 0.16) ** 2)) + 1.7 * sin(t * PI);
-      many(g, ball(1, 20, 14), m, Array.from({ length: 220 }, (_, i) => { const p = curve.getPoint(i / 219); return [p.x, p.y, p.z, 0, 0, width(i / 219)]; }));
-      many(g, petal, lit(0x4a5a34), Array.from({ length: 60 }, (_, i) => { const t = i / 60, p = curve.getPoint(t); return [p.x, p.y + width(t) * 0.95, p.z, PI / 2, 0, 1.6]; }));
-      for (const x of [-10, 4]) for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) add(ball(1, 8, 6), m, x + 2, 0.7, s * 5 + k * 1.3, g);
-      ring(16, 25, (x, z) => tree(g, x, 0, z, rand(2.5, 4)));
-      add(box(4.5, 0.25, 0.3), dark, 32, 49.4, 5.9, g);
-      add(ball(1), m, 30, 50, 4, g).scale.set(4, 2.2, 2.4);
-      for (const s of [-1, 1]) { add(ball(0.5, 8, 8), warm, 30.5, 51.4, 4 + s * 2, g); for (const x of [-10, 4]) add(cyl(2.8, 2.3, 17, 12), m, x, 8, s * 5, g); }
-      return 54;
-    },
     cliff(g, { color = 0x8a7260, flat, edge, cave, fall, wide, palms }) {
       const m = lit(color, { skin: 'strata' }), seeds = edge ? [[-16, 0, 20, 30], [4, -4, 22, 36], [22, -8, 13, 44]] : flat ? [[-14, -6, 20, 34], [12, -8, 22, 36], [0, 6, 16, 26]] : [[-20, -8, 18, 36], [0, -10, 20, 54], [20, -8, 18, 42]];
       for (const [x, z, r, h] of seeds) {
@@ -718,25 +756,25 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       if (palms) ring(10, 26, (x, z) => palm(g, x, z, 14));
       return Math.max(...seeds.map(s => s[3])) + 6;
     },
-    flowers(g, { color }) { // ทุ่งดอกไม้บนเนิน
+    flowers(g, { color, mixed }) { // ทุ่งดอกไม้บนเนิน
       add(ball(1), leafy, 0, -6, -4, g).scale.set(56, 22, 44);
       const at = (x, z) => -6 + 22 * Math.sqrt(Math.max(0, 1 - (x / 56) ** 2 - ((z + 4) / 44) ** 2)), spots = Array.from({ length: 1500 }, () => { const a = rand(0, 6.3), r = Math.sqrt(Math.random()) * 0.84, x = sin(a) * r * 56, z = cos(a) * r * 44 - 4; return [x, at(x, z), z, rand(0, 6), rand(-0.12, 0.12), rand(0.7, 1.25)]; });
       const bloom = new THREE.LatheGeometry([[0.16, 0], [0.5, 0.3], [0.42, 0.7], [0.62, 1], [0.5, 1.4], [0.66, 1.7], [0.42, 2.2], [0.05, 2.7]].map(p => new THREE.Vector2(...p)), 9); bloom.translate(0, 1.3, 0);
-      const heads = many(g, bloom, lit(0xffffff), spots); for (let i = 0; i < heads.count; i++) heads.setColorAt(i, leafTint.set(color).offsetHSL(rand(-0.03, 0.03), 0, rand(-0.12, 0.12)));
+      const heads = many(g, bloom, lit(0xffffff), spots); for (let i = 0; i < heads.count; i++) heads.setColorAt(i, leafTint.set(mixed ? [0xff5c8a, 0xffd23a, 0xffffff, 0xff8a3a, 0xb06af0][i % 5] : color).offsetHSL(rand(-0.03, 0.03), 0, rand(-0.12, 0.12)));
       many(g, cyl(0.07, 0.09, 1.5, 5), lit(0x4a8a3a), spots.map(([x, y, z, a, b, k]) => [x, y + 0.7 * k, z, a, b, k]));
       const blade = new THREE.PlaneGeometry(0.5, 2.4, 1, 4); blade.translate(0, 1.2, 0); { const p = blade.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / 2.4; p.setX(i, p.getX(i) * sin((t * 0.85 + 0.12) * PI)); p.setZ(i, t * t * 0.9); } blade.computeVertexNormals(); }
       many(g, blade, lit(0x3f7a34, { side: THREE.DoubleSide }), spots.flatMap(([x, y, z, a, , k]) => [0, 1, 2].map(i => [x, y - 0.1, z, a + i * 2.1, 0.25, k])));
       trees(g, Array.from({ length: 14 }, () => { const x = rand(-40, 40), z = rand(-34, -14); return [x, at(x, z), z, rand(2.5, 4.5)]; }));
       many(g, rough(ball(1, 14, 10), 2, 0.09), rock, Array.from({ length: 26 }, () => { const x = rand(-40, 40), z = rand(-24, 24); return [x, at(x, z), z, rand(0, 6), 0, rand(0.6, 1.8)]; }));
-      for (const [x, h] of [[-16, 13], [-9, 20], [13, 16]]) karst(g, x, -12, 5, h + 14);
+      if (!mixed) for (const [x, h] of [[-16, 13], [-9, 20], [13, 16]]) karst(g, x, -12, 5, h + 14);
       return 40;
     },
-    sea(g, { color, karsts = 0, kolae = 0, nail, hills, huts, city, cape, cave }) {
-      const beach = color ? lit(color) : sand;
+    sea(g) {
+      const beach = sand;
       add(ball(1), beach, 0, -3, 6, g).scale.set(46, 6, 24);
       const foam = add(new THREE.RingGeometry(0.985, 1.03, 90), new THREE.MeshBasicMaterial({ color: 0xbfd4e0, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0.12, 6, g); foam.rotation.x = -PI / 2; foam.scale.set(40, 21, 1);
       const sandAt = (x, z) => -3 + 6 * Math.sqrt(Math.max(0, 1 - (x / 46) ** 2 - ((z - 6) / 24) ** 2));
-      for (let i = 0; i < (kolae ? 0 : 9); i++) { // ร่มกับเก้าอี้ผ้าใบ
+      for (let i = 0; i < 9; i++) { // ร่มกับเก้าอี้ผ้าใบ
         const x = -28 + i * 7, z = 15 - Math.abs(i - 4) * 0.9, y = sandAt(x, z);
         add(cyl(0.07, 0.07, 3.4, 6), wood, x, y + 1.7, z, g); add(faceted(cyl(0.05, 2, 0.9, 10)), lit(pick([0xd83a4a, 0xf0ede4, 0x2f7fc0, 0xffb530])), x, y + 3.5, z, g);
         for (const k of [-1, 1]) { const bed = add(box(0.8, 0.12, 2.2), lit(0xf0ede4), x + k * 0.9, y + 0.55, z + 0.4, g); bed.rotation.x = 0.22; }
@@ -744,44 +782,225 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (let i = 0; i < 26; i++) { const x = rand(-34, 34), z = rand(2, 19); person(g, x, sandAt(x, z), z, rand(0, 6), pick([0xd83a4a, 0xffffff, 0x2f7fc0, 0xffb530, 0x3a9a6a]), false); }
       for (const [x, z] of [[-30, 6], [-22, 14], [-12, 2], [14, 4], [25, 13], [33, 4]]) palm(g, x, z, rand(10, 15));
       for (const [x, z, t] of [[-18, 34, 0.5], [16, 38, -0.7], [44, 30, 1.2], [-46, 30, 1.9]]) boat(g, x, z, t);
-      if (kolae) trees(g, Array.from({ length: 26 }, (_, i) => { const x = -36 + i * 2.9, z = -9 + (i * 5) % 6; return [x, sandAt(x, z), z, rand(4, 6.5)]; })); // แนวต้นไม้หลังหาด
-      for (let i = 0; i < kolae; i++) { // เรือกอและ: ลำเรือทาสีเป็นแถบ หัวท้ายเชิดสูง มีธง
-        const b = new THREE.Group(), [base, band] = [[0xc8302a, 0xffc83a], [0x1f6fb8, 0xfff1d0], [0x1f8a5a, 0xff8a3a], [0xe08a1e, 0x1f6fb8], [0xb02a6a, 0x7fd8e8]][i], paint = lit(band), white = lit(WHITE);
-        const x = (i - (kolae - 1) / 2) * (kolae > 3 ? 13 : 19), z = 13 - Math.abs(x) * 0.12;
-        b.position.set(x, sandAt(x, z) + 0.2, z); b.rotation.y = 0.75 + (i % 2) * 0.25; b.scale.setScalar(kolae > 3 ? 1.55 : 1.9); g.add(b); // ลากขึ้นมาจอดบนหาด
-        add(hull, lit(base, { side: THREE.DoubleSide }), 0, 0, 0, b);
-        const rim = side => Array.from({ length: 23 }, (_, k) => { const t = -0.96 + k * 1.92 / 22; return [side * (1.35 * (1 - Math.abs(t) ** 2.6) + 0.09), 0.95 + 1.5 * Math.abs(t) ** 3, t * 6.2]; });
-        for (const side of [-1, 1]) {
-          const p = rim(side); for (const [drop, inset, c, r] of [[0, 1, paint, 0.09], [0.28, 0.97, white, 0.05], [0.5, 0.92, paint, 0.07]]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(([x, y, z]) => new THREE.Vector3(x * inset, y - drop, z))), 40, r, 6), c, 0, 0, 0, b);
-          many(b, petal, paint, p.filter((_, k) => k % 2).map(([x, y, z]) => [x * 0.98, y - 0.42, z, side * PI / 2, 0, 0.42])); // ลายกลีบข้างลำ
-        }
-        for (const e of [-1, 1]) limb(b, paint, [0, 2.2, e * 6], [0, 4, e * 6.9], 0.16);
-        limb(b, wood, [0, 0.4, 1], [0, 5.4, 1], 0.06); add(box(0.05, 0.9, 1.6), paint, 0, 4.9, 1.9, b); person(b, 0, 0.35, -2.4, 0.4, base);
+      const c = new THREE.Group(); c.position.z = -24; g.add(c); towers(c, 16, 42); hill(g, 0, -2, -30, 34, 15, 14); add(new THREE.PlaneGeometry(34, 8), sign('PATTAYA', '#ffffff'), 0, 17, -17, g); return 56;
+    },
+    clock(g, { gold, color = WHITE, roof, round }) { // หอนาฬิกากลางวงเวียน
+      const c = document.createElement('canvas'); c.width = c.height = 256; const d = c.getContext('2d');
+      d.fillStyle = '#fff6dc'; d.beginPath(); d.arc(128, 128, 126, 0, PI * 2); d.fill(); d.strokeStyle = '#2a1c10'; d.lineCap = 'round';
+      const hand = (a, r0, r1, w) => { d.lineWidth = w; d.beginPath(); d.moveTo(128 + sin(a) * r0, 128 - cos(a) * r0); d.lineTo(128 + sin(a) * r1, 128 - cos(a) * r1); d.stroke(); };
+      for (let i = 0; i < 12; i++) hand(i * PI / 6, 98, 114, i % 3 ? 6 : 12); hand(-0.02, 0, 62, 13); hand(-PI / 30, 0, 94, 8); // 23:59 น.
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const face = new THREE.MeshBasicMaterial({ map: t, color: 0xd8c8a0 });
+      const m = lit(gold ? GOLD : color), dial = (y, z, r) => { for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.rotation.y = i * PI / 2; g.add(p); add(new THREE.CircleGeometry(r, 40), face, 0, y, z, p); add(new THREE.TorusGeometry(r, r * 0.09, 8, 40), trim, 0, y, z, p); } };
+      let y = stack(g, white, [[12, 13, 1.2], [9, 10, 1.4]], 32);
+      for (let i = 0; i < 24; i++) { const a = i * PI / 12; tree(g, sin(a) * 11, 1, cos(a) * 11, 0.9); }
+      if (gold) { // ลวดลายแบบล้านนาร่วมสมัย
+        for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4, x = sin(a) * 6.4, z = cos(a) * 6.4; stack(g, m, [[0.7, 1.1, 14], [1.2, 0.8, 1], [0.05, 0.8, 5]], 12, x, y, z); for (let k = 0; k < 5; k++) add(new THREE.TorusGeometry(1.1 - k * 0.08, 0.16, 6, 18), trim, x, y + 2 + k * 2.6, z, g).rotation.x = PI / 2; }
+        y = stack(g, m, [[4.4, 6, 4], [3.4, 4.4, 6], [5.2, 3.4, 3], [6, 5.4, 1]], 8, 0, y);
+        fringe(g, m, 5.6, y, 20, 2); const at = y + 5; y = stack(g, m, [[5, 5.4, 10], [6.4, 5, 1.2]], 4, 0, y); dial(at, 3.75, 3.1);
+        for (let k = 0; k < 5; k++) { const r = 5.4 - k; fringe(g, m, r, y, 16 - k * 2, 2.6 - k * 0.3, false, 0, 0, 0.35); y = stack(g, m, [[r * 0.72, r, 2.4], [r * 0.85, r * 0.75, 0.5, trim]], 16, 0, y); }
+        y = stack(g, trim, [[0.4, 1, 3], [0.8, 0.8, 0.5], [0.03, 0.4, 6]], 12, 0, y);
+      } else {
+        y = stack(g, m, [[5, 5.6, 5], [5.6, 5.4, 0.7, white], [4, 4.4, 17], [5, 4.4, 1, white]], round ? 32 : 4, 0, y); const at = y + 4;
+        y = stack(g, m, [[4.4, 4.4, 8], [5.8, 5, 1, white], ...(round ? [] : [[0.2, 5.6, 7, lit(roof ?? 0x8a3a2a)], [0.05, 0.25, 4, trim]])], round ? 8 : 4, 0, y); dial(at, round ? 4.15 : 3.2, 2.5);
+        if (round) { add(new THREE.SphereGeometry(4.8, 32, 16, 0, PI * 2, 0, PI / 2), lit(roof), 0, y, 0, g); y = stack(g, trim, [[1, 1.3, 1.4], [0.05, 0.5, 5]], 12, 0, y + 4.6); const violet = clumps(g, Array.from({ length: 60 }, () => { const a = rand(0, 6.3); return [sin(a) * 19 + rand(-2, 2), rand(5, 8.5), cos(a) * 19 + rand(-2, 2), a, 0, rand(1.2, 2.2)]; }).filter(([, , z]) => z < 8)); for (let i = 0; i < violet.count; i++) violet.setColorAt(i, leafTint.setHSL(0.76, 0.6, rand(0.55, 0.8))); } // ศรีตรัง
+        for (let i = 0; i < 4; i++) { const p = new THREE.Group(); p.rotation.y = i * PI / 2; g.add(p); for (const h of [12, 17, 22]) add(box(1.4, 3, 0.3), warm, 0, h, 3.1, p); add(box(2.2, 3.6, 0.4), warm, 0, 4.6, 3.9, p); for (const e of [-1, 1]) add(box(0.5, 17, 0.5), white, e * 2.8, 16, 3, p); }
       }
-      if (nail) { karst(g, 0, -4, 8, 46, true); karst(g, -46, -30, 20, 44); karst(g, 48, -34, 22, 38); return 48; }
-      if (hills || cape) for (const [x, z, r, h] of [[-26, -30, 34, 30], [20, -36, 42, 40]]) hill(g, x, -2, z, r, h, 22);
-      if (cape) { add(ball(1), rock, 0, 0, -6, g).scale.set(14, 16, 20); stack(g, lit(WHITE), [[3, 4, 14], [3.6, 3.6, 1, trim], [2, 2, 4, warm], [0.1, 2.6, 4, trim]], 16, 0, 14, -8); }
-      for (let i = 0; i < karsts; i++) karst(g, [0, -40, 40][i], [-16, -30, -26][i], [13, 11, 15][i], [44, 34, 38][i]);
-      if (cave) { const c = add(ball(1), dark, 0, 2, -3.5, g); c.scale.set(6, 8, 3); add(ball(2), new THREE.MeshBasicMaterial({ color: 0x38d6a0 }), 0, 1.5, -1, g); }
-      if (huts) for (const x of [-34, 0, 34]) hut(g, x, 20, 0, 3);
-      if (city) { const c = new THREE.Group(); c.position.z = -24; g.add(c); towers(c, 16, 42); hill(g, 0, -2, -30, 34, 15, 14); add(new THREE.PlaneGeometry(34, 8), sign('PATTAYA', '#ffffff'), 0, 17, -17, g); return 56; }
-      return cape ? 38 : karsts ? 46 : hills ? 42 : 24;
+      shops(g, 5, -27, -14, 0.65); shops(g, 5, 27, -14, -0.65);
+      many(g, ball(0.2, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffcf86 }), Array.from({ length: 240 }, (_, i) => { const a = (i % 8) * PI / 4 + PI / 8, k = (i >> 3) / 30; return [sin(a) * (3 + 27 * k), 26 - 16 * k - 5 * sin(k * PI), cos(a) * (3 + 27 * k)]; })); // สายไฟโยงจากหอ
+      return y;
     },
-    lotus(g, { pavilion, huts }) { // บึงบัว
-      const pads = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.8, 1.8, 0.15, 10), leafy, 420), buds = new THREE.InstancedMesh(lotusCup, lit(0xf76aa6, { side: THREE.DoubleSide }), 420), at = new THREE.Matrix4();
-      for (let i = 0; i < 420; i++) { const a = rand(0, 6.3), r = 22 + Math.sqrt(Math.random()) * 62, x = sin(a) * r, z = cos(a) * r, size = rand(0.6, 1.15); pads.setMatrixAt(i, at.makeScale(size * 1.2, 1, size * 1.2).setPosition(x + 1.2, 0.2, z)); buds.setMatrixAt(i, at.makeScale(size, size * rand(0.7, 1.2), size).setPosition(x, 1.2 * size + 0.2, z)); }
-      g.add(pads, buds);
-      for (const [x, z, t] of [[-30, 26, 0.6], [26, 30, -0.4], [40, -6, 1.4]]) boat(g, x, z, t, 0xf76aa6);
-      add(cyl(17, 18, 2, 32), leafy, 0, 1, 0, g);
-      if (huts) { for (const x of [-12, 0, 12]) hut(g, x, x ? -4 : 6, 0, 4); return 18; }
-      const top = stack(g, lit(WHITE), [[12, 13, 2], [9, 9, 0.6]], 8, 0, 2);
-      ring(8, 8, (x, z) => add(cyl(0.4, 0.4, 10, 8), lit(WHITE), x, top + 5, z, g));
-      return stack(g, lit(pavilion ? 0x2f7a4a : 0xa32a20), [[7, 13, 4], [4, 9, 4], [1.6, 5, 4], [0.1, 1, 9, trim]], 8, 0, top + 10);
+    mall(g, { name, tint, form }) { // ลานหน้าศูนย์การค้า
+      const glass = windows[form], accent = lit(tint, { roughness: 0.4 }), z = -16;
+      if (form === 0) { // หน้าโค้งกระจก
+        add(new THREE.CylinderGeometry(34, 34, 20, 64, 1, false, -1.1, 2.2), glass, 0, 10, z - 18, g); for (const y of [0.6, 7, 13.6, 20.4]) add(new THREE.CylinderGeometry(34.8, 34.8, 0.9, 64, 1, false, -1.1, 2.2), white, 0, y, z - 18, g);
+        many(g, box(0.4, 20, 0.8), accent, Array.from({ length: 31 }, (_, i) => { const a = -1.05 + i * 0.07; return [sin(a) * 34.6, 10, z - 18 + cos(a) * 34.6, a]; }));
+      } else if (form === 1) { // กล่องซ้อนเหลื่อม
+        for (const [x, w, h, d, m] of [[-26, 24, 18, 18, white], [0, 30, 26, 20, glass], [27, 26, 15, 18, accent]]) { add(box(w, h, d), m, x, h / 2, z, g); add(box(w + 1, 0.8, d + 1), white, x, h, z, g); }
+        many(g, box(0.3, 25, 0.6), steel, Array.from({ length: 16 }, (_, i) => [-14.2 + i * 1.9, 13, z + 10.2])); many(g, box(2.6, 2.6, 0.4), warm, Array.from({ length: 12 }, (_, i) => [-35 + (i % 6) * 3.6, 6 + (i / 6 | 0) * 5, z + 9.1]));
+      } else { // หลังคาคลื่น
+        add(box(78, 15, 18), glass, 0, 7.5, z, g); const wave = new THREE.PlaneGeometry(84, 26, 60, 1); wave.rotateX(-PI / 2); const p = wave.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 19 + 4 * sin(p.getX(i) * 0.115 + 0.6)); wave.computeVertexNormals();
+        add(wave, lit(0xe8ecf2, { side: THREE.DoubleSide, roughness: 0.35 }), 0, 0, z + 2, g); many(g, cyl(0.35, 0.5, 19, 8), accent, Array.from({ length: 9 }, (_, i) => { const x = -36 + i * 9; return [x, 9.5, z + 13]; }));
+      }
+      add(box(name.length * 2.6 + 4, 4.4, 0.6), sign(name, '#ffffff', '#' + tint.toString(16).padStart(6, '0'), 1024, Math.round(1024 * 4.4 / (name.length * 2.6 + 4))), 0, form ? 23 : 24, z + (form ? 14 : 17), g);
+      many(g, box(2.2, 3.6, 0.3), warm, Array.from({ length: 16 }, (_, i) => [-34 + i * 4.6, 2.2, z + (form === 0 ? 8 - Math.abs(i - 7.5) : form === 1 ? 10.4 : 9.2)]));
+      stage(g, 0, 0, 6, 0.85); for (const s2 of [-1, 1]) for (let i = 0; i < 3; i++) palm(g, s2 * (22 + i * 6), 12 - i * 4, 8);
+      return 40;
     },
-    lake(g) { // ปางอุ๋ง: ทิวสนริมทะเลสาบหมอก
+    hall(g, { roof: tiles, tower, wheel: ride, drones }) { // ลานหน้าศาลากลางจังหวัด
+      const roofing = tiles && lit(tiles), z = -14;
+      for (const [x, w, h] of [[-25, 26, 13], [25, 26, 13], [0, 26, 17]]) {
+        add(box(w, h, 14), white, x, h / 2 + 1, z, g); many(g, box(1.5, 2.6, 0.3), warm, Array.from({ length: 24 }, (_, i) => [x - w / 2 + 2 + (i % 8) * (w - 4) / 7, 4 + (i / 8 | 0) * 4.2, z + 7.1]).filter(([, y]) => y < h - 1)); for (const y of [6, 10.2]) add(box(w + 0.4, 0.4, 14.6), lit(0xcfc8b8), x, y, z, g);
+        const top = new THREE.Group(); top.position.set(x, 0, z); g.add(top); if (x) { gable(18, 6, w + 2, h + 1, top, roofing); top.rotation.y = PI / 2; } else { gable(30, 9, 16, h + 1, top, roofing); gable(20, 7, 21, h + 3, top, roofing); }
+      }
+      many(g, cyl(0.6, 0.7, 14, 14), white, Array.from({ length: 6 }, (_, i) => [-10 + i * 4, 8, z + 11])); add(box(25, 1.2, 6), white, 0, 15.4, z + 10, g); for (let i = 0; i < 6; i++) add(box(24 - i, 0.4, 1.2), white, 0, 0.2 + i * 0.4, z + 17 - i, g);
+      add(cyl(0.12, 0.2, 24, 8), steel, 0, 12, 12, g); for (const [y, h, c] of [[23, 0.7, 0xc0202c], [22.4, 0.6, 0xffffff], [21.4, 1.4, 0x24306e], [20.4, 0.6, 0xffffff], [19.8, 0.7, 0xc0202c]]) add(box(6, h, 0.08), lit(c), 3.1, y, 12, g); // เสาธงชาติ
+      if (tower) { // หอชมเมือง
+        const y = stack(g, white, [[3, 5, 52], [7.5, 3.4, 4], [8, 8, 4, windows[0]], [6, 8, 2], [5, 5, 3, windows[1]], [1, 5, 3]], 24, -24, 0, -34); add(cyl(0.1, 0.6, 14, 8), trim, -24, y + 7, -34, g); ring(12, 4.2, (x, z2) => add(box(0.3, 50, 0.3), warm, -24 + x * 0.95, 26, -34 + z2 * 0.95, g)); return y + 12;
+      }
+      if (ride) { wheel(g, 30, 0, 6, 11); tents(g, Array.from({ length: 6 }, (_, i) => [-34 + i * 5, 0, 12 + (i % 2) * 3, COLORS[i % 5]])); }
+      if (drones) many(g, ball(1.1, 10, 8), new THREE.MeshBasicMaterial({ color: 0x7fe0ff }), [...'2570'].flatMap((n, k) => ({ 2: '111001111100111', 5: '111100111001111', 7: '111001001001001', 0: '111101101101111' })[n].split('').flatMap((on, i) => +on ? [[-26 + k * 15 + (i % 3) * 4, 62 - (i / 3 | 0) * 4, -20]] : []))); // โดรนแปรอักษร
+      return ride ? 40 : 34;
+    },
+    river(g, { hang, fall, bridges, pavilion, park, houses, shops: town, rafts, kolae: painted, shrine: pillar, color = 0xd8dce4 }) { // ลานริมแม่น้ำ
+      add(box(180, 5, 40), pave, 0, -0.2, -30, g); add(box(180, 0.6, 1.2), white, 0, 2.6, -10.4, g); const rails = Array.from({ length: 70 }, (_, i) => [-70 + i * 2, 3.4, -10.4]);
+      many(g, box(0.16, 1.4, 0.16), steel, rails); add(box(142, 0.14, 0.2), steel, 0, 4.1, -10.4, g); for (let i = 0; i < 4; i++) add(box(26, 0.7, 1.4), white, 0, 1.9 - i * 0.65, -9 + i * 1.3, g);
+      lamps(g, Array.from({ length: 13 }, (_, i) => [-66 + i * 11, 2.3, -12])); crowd(g, 420, () => [rand(-62, 62), 2.3, rand(-22, -12), rand(-0.4, 0.4)]);
+      trees(g, Array.from({ length: 22 }, (_, i) => [-74 + i * 7, 2.3, -44 + (i * 5) % 7, rand(5, 8)]));
+      if (hang) { // สะพานแขวน
+        const m = lit(color), z = 6, sag = x => 9.5 + 19 * (x / 30) ** 2; add(box(150, 0.8, 5), m, 0, 8, z, g);
+        for (const s2 of [-1, 1]) { for (const e of [-2.8, 2.8]) stack(g, m, [[0.8, 1.1, 30], [1.2, 1.2, 0.8, trim], [0.05, 0.7, 3, trim]], 8, s2 * 30, 0, z + e); for (const y of [13, 21, 28.5]) add(box(1, 1, 6), m, s2 * 30, y, z, g); }
+        for (const e of [-2.8, 2.8]) { const pts = Array.from({ length: 31 }, (_, i) => { const x = -30 + i * 2; return new THREE.Vector3(x, sag(x), z + e); }); add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.22, 6), m, 0, 0, 0, g); for (const s2 of [-1, 1]) limb(g, m, [s2 * 30, 28.5, z + e], [s2 * 68, 8.4, z + e], 0.22);
+          many(g, box(0.1, 1, 0.1), steel, pts.flatMap(p => Array.from({ length: Math.ceil(p.y - 8) }, (_, k) => [p.x, 8.5 + k, p.z]))); many(g, ball(0.24, 6, 5), warm, pts.map(p => [p.x, p.y + 0.3, p.z])); many(g, box(0.1, 1.2, 0.1), steel, Array.from({ length: 74 }, (_, i) => [-73 + i * 2, 9, z + e * 0.86])); }
+        crowd(g, 90, () => [rand(-50, 50), 8.4, z + rand(-1.6, 1.6), 0]); if (fall) cascade(g, 56, 7.6, 0, 4, z + 2.6); // พลุน้ำตกจากสะพาน
+      }
+      if (bridges) for (const [z, y, kind] of [[-2, 9, 0], [10, 12, 1], [-22, 15, 2]]) { // สะพานสามยุคของราชบุรี
+        const m = lit([0x4a4e56, 0xc8c2b4, 0xe8e4d8][kind]); add(box(170, 1.4, 5), m, 0, y, z, g); many(g, box(3, y, 4), white, Array.from({ length: 5 }, (_, i) => [-60 + i * 30, y / 2, z]));
+        if (kind === 0) for (let i = 0; i < 4; i++) for (const e of [-2.4, 2.4]) { const x = -45 + i * 30; limb(g, m, [x - 14, y + 1, z + e], [x - 8, y + 9, z + e], 0.3); limb(g, m, [x - 8, y + 9, z + e], [x + 8, y + 9, z + e], 0.3); limb(g, m, [x + 8, y + 9, z + e], [x + 14, y + 1, z + e], 0.3); for (const q of [-8, 0, 8]) { limb(g, m, [x + q, y + 1, z + e], [x + q, y + 9, z + e], 0.18); if (q < 8) limb(g, m, [x + q, y + 9, z + e], [x + q + 8, y + 1, z + e], 0.18); } }
+        if (kind === 1) lamps(g, Array.from({ length: 12 }, (_, i) => [-66 + i * 12, y + 0.7, z]), 4);
+        if (kind === 2) for (const x of [-30, 30]) { stack(g, m, [[1, 1.6, 26]], 8, x, y, z); for (let i = 1; i < 7; i++) for (const e of [-1, 1]) limb(g, trim, [x, y + 25 - i * 1.4, z], [x + e * i * 4.6, y + 1, z], 0.12); }
+      }
+      if (pavilion) { sala(g, 0, 2.3, -21, 17, white); for (const x of [-24, 24]) sala(g, x, 2.3, -22, 9, white); add(box(24, 3.4, 0.4), sign('MUKDAHAN', '#ffffff', '#1f4f8a', 1024, 145), 0, 5.2, -9.7, g); for (const [x, t] of [[-26, 0.7], [28, -0.5]]) boat(g, x, 10, t); hill(g, 0, -2, -90, 90, 15, 20); }
+      if (park) { for (const [x, w] of [[-34, 10], [0, 15], [34, 10]]) sala(g, x, 2.3, -23, w); trees(g, Array.from({ length: 12 }, (_, i) => [-56 + i * 10, 2.3, -30, rand(7, 10)])); tents(g, [[-18, 2.3, -17, 0xf0ede4], [18, 2.3, -17, 0xffb530]]); }
+      if (town) shops(g, 18, 0, -28, 0, 2.3);
+      if (houses) for (const s2 of [-1, 1]) for (let i = 0; i < 3; i++) hut(g, s2 * (30 + i * 14), -8, 0, 4);
+      if (rafts) for (let i = 0; i < 6; i++) { const x = -45 + i * 18, z = 2 + (i % 2) * 7; many(g, new THREE.CylinderGeometry(0.4, 0.4, 13, 7).rotateZ(PI / 2), straw, Array.from({ length: 9 }, (_, k) => [x, 0.3, z - 3.4 + k * 0.85])); hut(g, x, z, 0, 0.9); } // เรือนแพสะแกกรัง
+      if (painted) for (let i = 0; i < 5; i++) kolae(g, i, -36 + i * 18, 0, 8 + (i % 2) * 8, 1.6);
+      if (pillar) { shrine(g, 0, 2.3, -26, 1.15); for (const [x, t] of [[-30, 0.6], [32, -0.6]]) boat(g, x, 12, t); return 42; }
+      return hang ? 36 : bridges ? 42 : 26;
+    },
+    gate(g, { color = 0x9a5a3e, lanterns }) { // ข่วงหน้าประตูเมืองเก่า
+      const m = lit(color, { skin: 'blocks' });
+      for (const s2 of [-1, 1]) {
+        add(box(34, 13, 7), m, s2 * 24, 6.5, -10, g); add(box(7, 17, 10), m, s2 * 9.5, 8.5, -9, g); add(box(12, 11, 14), m, s2 * 42, 5.5, -9, g);
+        many(g, box(1.7, 2.4, 1.6), m, Array.from({ length: 12 }, (_, i) => [s2 * (14 + i * 2.8), 14.1, -7.4])); many(g, box(1.5, 2, 1.5), m, [-2.4, 0, 2.4].map(x => [s2 * 9.5 + x, 18, -4.8]));
+        const door = add(box(5.6, 13, 0.8), wood, s2 * 4.6, 6.6, -6.2, g); door.rotation.y = -s2 * 0.75; many(door, ball(0.22, 8, 6), trim, Array.from({ length: 24 }, (_, i) => [-2.1 + (i % 4) * 1.4, -5 + (i >> 2) * 2, 0.45]));
+      }
+      add(box(13, 3.4, 8), m, 0, 15.4, -9.5, g); add(box(12, 12.6, 0.4), warm, 0, 6.3, -13, g); fringe(g, trim, 0.1, 17, 1, 0.1);
+      if (lanterns) { // โคมล้านนาและโคมลอย
+        const paper = COLORS.map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.8) }));
+        for (let i = 0; i < 54; i++) { const row = i % 3, x = -34 + (i / 3 | 0) * 4; add(cyl(0.55, 0.55, 1.3, 6), paper[i % 6], x, 13 - 2.2 * sin(((i / 3 | 0) % 6) / 6 * PI), 4 + row * 7, g); }
+        many(g, cyl(0.9, 0.65, 1.7, 10), new THREE.MeshBasicMaterial({ color: 0xffa04a }), Array.from({ length: 70 }, () => [rand(-70, 70), rand(26, 72), rand(-50, -8), 0, 0, rand(0.7, 1.4)]));
+        many(g, cyl(0.1, 0.14, 13, 6), wood, Array.from({ length: 12 }, (_, i) => [-36 + (i % 4) * 24, 6.5, 4 + (i >> 2) * 7]));
+      } else { sala(g, -30, 13, -10, 7); sala(g, 30, 13, -10, 7); }
+      trees(g, Array.from({ length: 9 }, (_, i) => [-40 + i * 10, 0, -26, rand(6, 9)])); return 30;
+    },
+    stones(g) { // มอหินขาว: เสาหินทรายห้าต้น
+      hill(g, 0, -8, -30, 52, 14, 14); const slab = lit(0xb8a68c, { skin: 'strata' });
+      [[-27, 4.6, 25, 0.06], [-13, 5.4, 30, -0.05], [1, 5, 34, 0.03], [14, 5.6, 28, -0.07], [27, 4.4, 23, 0.05]].forEach(([x, r, h, tilt], i) => { const o = add(rough(new THREE.LatheGeometry(new THREE.SplineCurve([[0.8, 0], [0.7, 0.18], [0.95, 0.4], [1.05, 0.62], [0.9, 0.85], [0.5, 0.97], [0, 1]].map(([a, b]) => new THREE.Vector2(a * r, b * h))).getPoints(40), 48), i, 0.09), slab, x, -0.5, (i % 2) * 5 - 2, g); o.scale.z = 0.62; o.rotation.set(0, i * 0.7, tilt); });
+      many(g, rough(ball(1, 14, 10), 2, 0.1), slab, Array.from({ length: 34 }, () => [rand(-36, 36), 0.2, rand(-12, 26), rand(0, 6), 0, rand(0.5, 1.9)]));
+      many(g, petal, lit(0x7a8a3a), Array.from({ length: lite ? 500 : 1300 }, () => { const a = rand(0, 6.3), r = Math.sqrt(Math.random()) * 39; return [sin(a) * r, 0, cos(a) * r, rand(0, 6), rand(-0.3, 0.3), rand(0.7, 1.6)]; }));
+      tents(g, [[-30, 0, 20, 0xd8743a], [-20, 0, 25, 0x3a7fc0], [22, 0, 24, 0xe0b040], [31, 0, 18, 0x4a9a5a]]); return 38;
+    },
+    viewtower(g) { // หอคอยบรรหาร-แจ่มใส
+      let y = stack(g, white, [[19, 20, 2], [15, 16, 5, windows[1]], [17, 16, 1], [4, 6, 34], [9, 4.5, 4], [9.6, 9.6, 3.6, windows[0]], [10.6, 10, 0.8, trim], [5, 7, 3], [3.2, 3.8, 14], [6.6, 3.4, 3], [7, 7, 3.4, windows[2]], [7.8, 7.2, 0.8, trim], [2, 5, 4], [0.6, 1.6, 8]], 32); add(cyl(0.05, 0.4, 14, 8), trim, 0, y + 7, 0, g);
+      ring(8, 5.4, (x, z) => limb(g, white, [x * 2.4, 8, z * 2.4], [x * 0.8, 38, z * 0.8], 0.5)); ring(8, 5, (x, z) => add(box(0.3, 32, 0.3), warm, x, 25, z, g));
+      ring(18, 27, (x, z, i) => i % 2 ? tree(g, x, 0, z, 4.5) : lamps(g, [[x, 0, z]], 4)); for (const x of [-30, 30]) sala(g, x, 0, 6, 8); return y + 13;
+    },
+    balloons(g) { // สนามโรงเรียน: บอลลูนและอุโมงค์ไฟ
+      const bag = new THREE.LatheGeometry([[0.9, 0], [2.4, 2.2], [4.6, 5.4], [5.4, 8.6], [4.6, 11.8], [2.6, 13.8], [0, 14.6]].map(p => new THREE.Vector2(...p)), 32);
+      [[-27, 8, -8, 1.15], [-11, 20, -16, 1.3], [9, 12, -12, 1.45], [27, 24, -14, 1.2], [36, 4, 2, 0.8]].forEach(([x, y, z, k], n) => { const b = new THREE.Group(); b.position.set(x, y, z); b.scale.setScalar(k); g.add(b);
+        const c = document.createElement('canvas'); c.width = 256; c.height = 8; const d = c.getContext('2d'); for (let i = 0; i < 16; i++) { d.fillStyle = '#' + COLORS[(n + (i % 3) * 2) % 6].toString(16).padStart(6, '0'); d.fillRect(i * 16, 0, 16, 8); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+        add(bag, mat(0xffffff, { map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.28, side: THREE.DoubleSide }), 0, 0, 0, b); add(box(1.8, 1.5, 1.8), straw, 0, -2.6, 0, b); for (const a of [-0.8, 0.8]) for (const e of [-0.8, 0.8]) limb(b, wood, [a, -2, e], [a, 0.4, e], 0.05); if (y > 6) limb(b, wood, [0, -3, 0], [0, -y / k, 0], 0.05); });
+      for (let i = 0; i < 9; i++) { const z = 26 - i * 3.4; add(new THREE.TorusGeometry(6.5, 0.18, 6, 40, PI), steel, 0, 0, z, g); many(g, ball(0.28, 6, 5), new THREE.MeshBasicMaterial({ color: COLORS[i % 5] }), Array.from({ length: 26 }, (_, k) => [cos(k / 25 * PI) * 6.5, sin(k / 25 * PI) * 6.5, z + 0.2])); }
+      add(box(56, 9, 8), white, 0, 4.5, -27, g); const top = new THREE.Group(); top.position.set(0, 0, -27); top.rotation.y = PI / 2; g.add(top); gable(11, 4, 58, 9, top); many(g, box(1.6, 2, 0.2), warm, Array.from({ length: 28 }, (_, i) => [-26 + (i % 14) * 4, 2.4 + (i / 14 | 0) * 3.8, -22.9])); return 44;
+    },
+    viewpoint(g, { turbines }) { // จุดชมวิวบนภูเขา
+      for (const [x, z, r, h] of [[-24, -24, 34, 20], [26, -28, 36, 26], [0, -10, 30, 10]]) hill(g, x, -3, z, r, h, 18);
+      if (turbines) for (const [x, y, z, a] of [[-34, 12, -26, 0.3], [-14, 14, -28, 1.1], [16, 20, -30, 0.7], [38, 17, -28, 1.7]]) { stack(g, white, [[0.4, 0.9, 30]], 14, x, y, z); add(box(1.4, 1.4, 3), white, x, y + 30, z + 0.6, g); const hub = new THREE.Group(); hub.position.set(x, y + 30, z + 2.4); hub.rotation.z = a; g.add(hub); add(ball(0.8, 12, 8), white, 0, 0, 0, hub); for (let i = 0; i < 3; i++) { const b = add(cyl(0.08, 0.6, 14, 8), white, sin(i * 2.094) * 7, cos(i * 2.094) * 7, 0, hub); b.rotation.z = -i * 2.094; b.scale.z = 0.3; } }
+      add(box(34, 0.6, 12), plank, 0, 9, 8, g); many(g, cyl(0.3, 0.3, 9, 8), wood, Array.from({ length: 12 }, (_, i) => [-15 + (i % 6) * 6, 4.5, i < 6 ? 3.5 : 12.5])); many(g, box(0.12, 1.5, 0.12), wood, Array.from({ length: 34 }, (_, i) => [-16.5 + i, 10, 13.8])); add(box(34, 0.16, 0.2), wood, 0, 10.8, 13.8, g);
+      crowd(g, 60, () => [rand(-15, 15), 9.3, rand(4, 12.5), 0]); lamps(g, [-16, -8, 8, 16].map(x => [x, 9.3, 13.4]), 3); tents(g, Array.from({ length: 8 }, (_, i) => [-35 + i * 10, 0, 20 + (i % 3) * 5, COLORS[i % 5]])); mist(g, 120, 6, -6, 110); mist(g, 110, 14, -22, 80); return turbines ? 52 : 34;
+    },
+    xmas(g) { // ต้นคริสต์มาสยักษ์กลางสวน
+      stack(g, white, [[11, 12, 1.4]], 32); add(cyl(1.4, 1.6, 5, 12), wood, 0, 3.6, 0, g); for (let i = 0; i < 7; i++) { const r = 11.5 - i * 1.5; add(rough(new THREE.ConeGeometry(r, 9, 40, 6), i, 0.05), leafy, 0, 9 + i * 4.6, 0, g); }
+      const bulbs = COLORS.slice(0, 5).map(() => []); for (let i = 0; i < 520; i++) { const t = i / 520, a = t * PI * 26, r = 11.4 * (1 - t) + 0.5; bulbs[i % 5].push([sin(a) * r, 5.4 + t * 36, cos(a) * r, 0, 0, i % 9 ? 1 : 2.6]); } bulbs.forEach((b, i) => many(g, ball(0.24, 8, 6), new THREE.MeshBasicMaterial({ color: COLORS[i] }), b));
+      for (let i = 0; i < 5; i++) { const p = add(faceted(new THREE.ConeGeometry(0.9, 3.2, 4)), warm, sin(i * 1.2566) * 1.5, 43.4 + cos(i * 1.2566) * 1.5, 0, g); p.rotation.z = -i * 1.2566; }
+      for (let i = 0; i < 12; i++) { const a = i * 0.52, k = 1.8 + (i * 7) % 3 * 0.7, x = sin(a) * 15, z = cos(a) * 15; add(box(k, k, k), lit(COLORS[i % 5]), x, k / 2, z, g); add(box(k + 0.1, k + 0.1, 0.4), white, x, k / 2, z, g); }
+      stage(g, -29, 0, -8, 0.62); stage(g, 29, 0, -8, 0.62); return 47;
+    },
+    fair(g, { pines, wheel: ride, shops: town }) { // ลานตลาดกลางคืน
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) { const x = -32 + i * 8, z = 20 - row * 11; if (Math.abs(x) < 4) continue;
+        many(g, cyl(0.1, 0.1, 3.8, 5), wood, [-2.4, 2.4].flatMap(a => [-2, 2].map(b => [x + a, 1.9, z + b]))); add(faceted(cyl(0.1, 4.2, 2.2, 4)), lit(COLORS[(i + row * 2) % 6]), x, 4.8, z, g).rotation.y = PI / 4; add(box(4.6, 1.2, 1.4), wood, x, 0.7, z + 2, g); add(ball(0.32, 8, 6), warm, x, 3.4, z + 1, g); many(g, ball(0.25, 6, 5), lit(COLORS[(i + row) % 5]), Array.from({ length: 10 }, (_, k) => [x - 2 + k * 0.45, 1.5, z + 2.1])); }
+      crowd(g, 160, () => [rand(-34, 34), 0, pick([15, 4, -7]) + rand(-1.6, 1.6), rand(0, 6)]);
+      many(g, ball(0.2, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffcf86 }), Array.from({ length: 260 }, (_, i) => { const line = i % 5, k = (i / 5 | 0) / 52; return [-38 + k * 76, 9.5 - 1.8 * Math.abs(sin(k * PI * 4)), 22 - line * 10]; })); stage(g, 0, 0, -24, 0.95);
+      if (pines) { const list = Array.from({ length: 16 }, (_, i) => [-42 + i * 5.6, -30 - (i % 3) * 3, rand(20, 30)]); many(g, cyl(0.008, 0.018, 1, 7), wood, list.map(([x, z, h]) => [x, h / 2, z, 0, 0, h])); clumps(g, list.flatMap(([x, z, h]) => Array.from({ length: 13 }, (_, k) => { const t = k / 12, r = (1 - t) * h * 0.13; return [x + sin(k * 2.4) * r, h * (0.35 + t * 0.65), z + cos(k * 2.4) * r, k, 0, h * (0.1 - t * 0.055)]; }))); }
+      if (ride) wheel(g, 27, 0, -22, 13); if (town) { shops(g, 6, -26, -32); shops(g, 6, 26, -32); add(box(24, 4, 0.5), sign('INDOCHINA MARKET', '#fff1c0', '#8a1f24', 1024, 170), 0, 21, -23, g); } return ride ? 40 : 30;
+    },
+    oldtown(g, { karsts }) { // ถนนเมืองเก่า ตึกแถวสองฝั่ง
+      shops(g, 5, -23, 6, 1.25); shops(g, 5, 23, 6, -1.25); shops(g, 4, -24, -20, 0.35); shops(g, 4, 24, -20, -0.35);
+      const paper = [0xe03a30, 0xffb040].map(c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(0.8) })); for (let i = 0; i < 40; i++) { const z = 22 - (i / 8 | 0) * 9, k = (i % 8) / 7; add(ball(0.75, 12, 8), paper[i % 2], -14 + k * 28, 12.5 - 2.4 * sin(k * PI), z, g).scale.y = 0.85; }
+      if (karsts) { karst(g, -30, -44, 17, 46); karst(g, 2, -50, 22, 58); karst(g, 34, -44, 16, 40); stage(g, 0, 0, -20, 0.8); return 58; }
+      for (const s2 of [-1, 1]) stack(g, white, [[1.4, 1.8, 13], [2, 1.8, 0.8, trim]], 4, s2 * 11, 0, -14); add(box(26, 3.6, 1.6), sign('HAPPY NEW YEAR', '#fff1c0', '#1f4f6a', 1024, 142), 0, 14.4, -14, g); gable(28, 4, 4, 16, g.children.at(-1)); g.children.at(-1).children.forEach(c => c.position.y -= 14.4); stage(g, 0, 0, -28, 0.7); return 30;
+    },
+    shrine(g) { shrine(g, 0, 0, -6, 1.35); return 48; },
+    trio(g) { // เจดีย์สามองค์วัดพระศรีสรรเพชญ์
+      for (const [x, z, k] of [[-25, -6, 0.62], [0, -8, 0.7], [25, -6, 0.62]]) { const c = new THREE.Group(); c.position.set(x, 0, z); c.scale.setScalar(k); g.add(c); kinds.chedi(c, { color: 0xb8a898 }); }
+      many(g, cyl(0.9, 1, 1, 14), brick, Array.from({ length: 60 }, (_, i) => { const col = i % 10, h = i / 10 | 0; return [-27 + col * 6, h + 0.5, 20 + (col % 2) * 3]; }).filter(([x, y]) => y < 2 + (Math.abs(x * 7) % 5))); return 44;
+    },
+    peak(g) { karst(g, -4, -16, 28, 50); karst(g, 26, -22, 15, 30); karst(g, -34, -20, 13, 24); add(ball(1), dark, 2, 3, 6, g).scale.set(5, 6, 3); for (let i = 0; i < 24; i++) add(box(3.6, 0.4, 1), white, 2 + sin(i * 0.5) * 2, 0.2 + i * 0.12, 22 - i * 0.6, g); stage(g, -24, 0, 12, 0.6); sala(g, 25, 0, 12, 8); return 54; },
+    park(g, { fountain }) { // สวนสาธารณะกลางเมือง
+      const pond = mat(0x0e3038, { roughness: 0.05, metalness: 0.6, envMap: env, envMapIntensity: 0.7 }); add(cyl(25, 25, 0.5, 64), pond, 0, 0.3, 4, g).scale.z = 0.62; add(new THREE.TorusGeometry(25, 0.7, 8, 72), white, 0, 0.5, 4, g).rotation.x = PI / 2; g.children.at(-1).scale.y = 0.62;
+      if (fountain) { for (let i = 0; i < 40; i++) { const a = i * PI / 20, h = 6 + 3 * cos(a * 5); cascade(g, 0.6, h, sin(a) * 13, h / 2 + 0.4, 4 + cos(a) * 7.5); } for (let i = -3; i <= 3; i++) { const h = 20 - Math.abs(i) * 4; cascade(g, 0.8, h, i * 0.9, h / 2, 4); } hill(g, -26, -3, -30, 30, 22, 14); hill(g, 24, -3, -34, 34, 30, 14); sala(g, 0, 0, -17, 13); }
+      else { for (let i = 0; i < 12; i++) add(box(3, 0.5, 4), plank, -16.5 + i * 3, 1.4 + 3.4 * sin((i + 0.5) / 12 * PI), 4, g).rotation.z = 0.42 * cos((i + 0.5) / 12 * PI); sala(g, -24, 0, -14, 9); sala(g, 24, 0, -14, 9); stage(g, 0, 0, -22, 0.9); }
+      ring(20, 32, (x, z, i) => { if (z < 18) tree(g, x, 0, z, 5 + (i * 3) % 4); }); lamps(g, Array.from({ length: 14 }, (_, i) => { const a = i * PI / 7; return [sin(a) * 28, 0, 4 + cos(a) * 18]; }), 4); return fountain ? 32 : 24;
+    },
+    village(g) { // หมู่บ้านสไตล์อิตาลี
+      const walls = [0xe8b070, 0xd88a6a, 0xf0d8a0, 0xc8705a, 0xe4c0a0].map(c => lit(c)), tile = lit(0xa8502e), glow = [], shut = [];
+      [[-32, 0, 11, 15], [-20, -8, 12, 19], [-8, -13, 11, 16], [5, -13, 12, 21], [18, -9, 12, 17], [31, -1, 12, 14]].forEach(([x, z, w, h], i) => { const b = add(box(w, h, 10), walls[i % 5], x, h / 2, z, g); add(faceted(cyl(1, w * 0.78, 3.6, 4)), tile, x, h + 1.8, z, g).rotation.y = PI / 4; for (let y = 6; y < h - 1; y += 4.4) for (const k of [-0.3, 0, 0.3]) { glow.push([x + k * w, y, z + 5.05]); shut.push([x + k * w - 0.95, y, z + 5.1], [x + k * w + 0.95, y, z + 5.1]); } for (const k of [-0.25, 0.25]) { add(box(2.4, 3, 0.2), warm, x + k * w, 1.6, z + 5.05, g); add(new THREE.CylinderGeometry(1.2, 1.2, 0.2, 20, 1, false, 0, PI * 2).rotateX(PI / 2), warm, x + k * w, 3.1, z + 5.05, g); } });
+      many(g, box(1.1, 2, 0.15), warm, glow); many(g, box(0.6, 2.1, 0.2), lit(0x2f6a50), shut);
+      const y = stack(g, walls[2], [[4, 4.4, 30], [5, 4.6, 1, white], [3.8, 3.8, 6], [5, 4.6, 0.8, white], [0.1, 4.8, 8, tile]], 4, -13, 0, -24); for (const e of [-1.2, 1.2]) add(box(1.5, 4, 0.3), warm, -13 + e, 34, -21.2, g);
+      stack(g, white, [[7, 7.4, 1.2], [1, 1.4, 4], [4, 0.8, 1], [0.6, 0.8, 2.4], [2, 0.5, 0.7]], 28, 0, 0, 10); ring(8, 3.2, (x, z) => cascade(g, 0.9, 5, x, 3.4, 10 + z)); for (const x of [-26, -20, 20, 26]) add(new THREE.ConeGeometry(1.2, 9, 14), leafy, x, 4.5, 14, g); return y;
+    },
+    crab(g) { // ปูดำยักษ์ริมน้ำ เบื้องหลังเขาขนาบน้ำ
+      karst(g, -38, -46, 19, 50); karst(g, 34, -50, 21, 58); const m = lit(0x23262c, { roughness: 0.28, metalness: 0.65, envMap: env, envMapIntensity: 0.9 });
+      const y = stack(g, pave, [[34, 35, 2.4], [22, 24, 1], [17, 19, 3, rock]], 40); add(ball(1, 40, 24), m, 0, y + 6, 0, g).scale.set(14, 6, 9.5); many(g, new THREE.ConeGeometry(0.6, 1.8, 6), m, Array.from({ length: 15 }, (_, i) => { const a = -1.25 + i * 2.5 / 14; return [sin(a) * 13.6, y + 6.6, cos(a) * 9.1, a, 1.2]; }));
+      for (const s2 of [-1, 1]) {
+        limb(g, m, [s2 * 2.4, y + 9, 7.4], [s2 * 2.8, y + 12, 8.8], 0.45); add(ball(1, 12, 10), warm, s2 * 2.8, y + 12.4, 8.9, g);
+        for (let i = 0; i < 4; i++) { const z = 4 - i * 3.4, knee = [s2 * (18 + (i % 2)), y + 8.4 - i * 0.6, z * 1.5]; limb(g, m, [s2 * 10, y + 5.5, z], knee, 1.2); limb(g, m, knee, [s2 * (22.5 - i * 0.6), y - 1.4, z * 2], 0.75); }
+        limb(g, m, [s2 * 9, y + 6, 6], [s2 * 17, y + 9, 11], 1.6); limb(g, m, [s2 * 17, y + 9, 11], [s2 * 14, y + 8, 15], 1.7); add(ball(1, 24, 16), m, s2 * 11, y + 8.6, 16, g).scale.set(4.4, 3, 2.4);
+        for (const [e, l] of [[1.5, 7], [-1.3, 6]]) { const claw = add(new THREE.ConeGeometry(1.4, l, 12), m, s2 * 5.6, y + 8.6 + e, 16.4, g); claw.rotation.z = s2 * (PI / 2 + e * 0.12); claw.scale.z = 0.7; }
+      }
+      crowd(g, 260, () => { const a = rand(-1.7, 1.7), r = rand(25, 33); return [sin(a) * r, 2.4, cos(a) * r, a + PI]; }); lamps(g, Array.from({ length: 12 }, (_, i) => { const a = i * PI / 6; return [sin(a) * 33, 2.4, cos(a) * 33]; })); add(box(24, 3, 0.4), sign('KRABI', '#ffffff', '#123a4a', 1024, 128), 0, 4.6, 19.4, g); for (const [x, t] of [[-48, 0.5], [50, -0.6]]) boat(g, x, 16, t); return 46;
+    },
+    bay(g) { // หาดป่าตอง: อ่าวโค้ง โรงแรม และภูเขาโอบสองข้าง
+      hill(g, -70, -3, -20, 34, 34, 26); hill(g, 72, -3, -22, 36, 40, 26); hill(g, 0, -3, -76, 80, 34, 20);
+      const shore = x => -4 + 24 * (x / 60) ** 2, land = new THREE.Shape(); land.moveTo(-64, 50); for (let i = 0; i <= 40; i++) { const x = -64 + i * 3.2; land.lineTo(x, -shore(x)); } land.lineTo(64, 50); const beach = add(new THREE.ExtrudeGeometry(land, { depth: 1.6, bevelEnabled: false }), sand, 0, 0, 0, g); beach.rotation.x = -PI / 2; beach.position.y = -0.1;
+      const edge = new THREE.CatmullRomCurve3(Array.from({ length: 21 }, (_, i) => { const x = -60 + i * 6; return new THREE.Vector3(x, 0.15, shore(x) + 1.6); })); add(new THREE.TubeGeometry(edge, 80, 0.7, 6), new THREE.MeshBasicMaterial({ color: 0x9fb4c0, transparent: true, opacity: 0.5 }), 0, 0, 0, g).scale.y = 0.4;
+      for (let i = 0; i < 11; i++) { const x = -50 + i * 10, h = 12 + (i * 7) % 5 * 3.4; add(box(8.4, h, 9), i % 3 ? windows[i % 3] : white, x, h / 2, -38, g); add(box(9.2, 0.7, 10), white, x, h + 1, -38, g); if (!(i % 3)) many(g, box(1.3, 1.5, 0.2), warm, Array.from({ length: 12 }, (_, k) => [x - 2.8 + (k % 4) * 1.9, 3 + (k >> 2) * 3.2, -33.4])); }
+      for (let i = 0; i < 18; i++) { const x = -48 + i * 5.7, z = shore(x) - 6; add(cyl(0.07, 0.07, 3.4, 5), wood, x, 3.2, z, g); add(faceted(cyl(0.05, 2, 0.9, 10)), lit(COLORS[i % 5]), x, 5.2, z, g); } for (let i = 0; i < 12; i++) palm(g, -52 + i * 9.4, -26, rand(11, 15));
+      crowd(g, 380, () => { const x = rand(-52, 52); return [x, 1.5, shore(x) - rand(2, 16), rand(-0.4, 0.4)]; }); for (const [x, z, t] of [[-26, 24, 0.6], [4, 14, -0.4], [32, 26, 0.9]]) boat(g, x, z, t); add(new THREE.PlaneGeometry(36, 8), sign('PATONG', '#ffffff'), 0, 26, -34, g); return 44;
+    },
+    pier(g) { // สะพานสราญวิถี กับเขาช่องกระจก
+      karst(g, -30, -34, 20, 44); const top = new THREE.Group(); top.position.set(-30, 42, -34); g.add(top); stack(top, white, [[5, 6, 1.4], [3, 3.4, 4], [2.6, 3, 1, trim], [0.1, 2, 9]], 16); for (let i = 0; i < 60; i++) { const t = i / 59; add(box(2.6, 0.5, 1), white, -14 - t * 13 + sin(t * 9) * 2.4, 2 + t * 40, -14 - t * 16, g); }
+      karst(g, 52, -66, 12, 18); karst(g, 72, -60, 9, 13); add(box(180, 4, 24), pave, 0, 0, -40, g); trees(g, Array.from({ length: 14 }, (_, i) => [-4 + i * 6, 2, -42, rand(5, 8)])); shops(g, 9, 30, -48, 0, 2);
+      const bridge = new THREE.Group(); bridge.position.set(50, 0, -28); bridge.rotation.y = -0.98; g.add(bridge); add(box(9, 1, 74), pave, 0, 5, 36, bridge); add(box(26, 1, 16), pave, 0, 5, 72, bridge); many(bridge, cyl(0.6, 0.7, 6, 10), white, Array.from({ length: 22 }, (_, i) => [i % 2 ? 3.4 : -3.4, 2, (i >> 1) * 7])); many(bridge, box(0.2, 1.5, 0.2), white, Array.from({ length: 96 }, (_, i) => [i % 2 ? 4.3 : -4.3, 6.2, (i >> 1) * 1.35])); for (const e of [-4.3, 4.3]) add(box(0.2, 0.2, 64), white, e, 7, 32, bridge);
+      lamps(bridge, Array.from({ length: 16 }, (_, i) => [i % 2 ? 4 : -4, 5.5, 4 + (i >> 1) * 8])); sala(bridge, 0, 5.5, 72, 9); crowd(bridge, 200, () => [rand(-3.6, 3.6), 5.5, rand(2, 62), rand(0, 6)]); for (const [x, z, t] of [[-40, 12, 0.6], [-20, 26, -0.5], [54, 6, 1]]) boat(g, x, z, t); return 56;
+    },
+    strand(g) { // หาดชะอำ: หาดยาวตรง ทิวสน และหอชมวิว
+      const beach = add(box(190, 3, 50), sand, 0, -0.6, -24, g); beach.rotation.x = 0.03; for (const [z, o] of [[2.6, 0.5], [6, 0.25], [10, 0.14]]) add(new THREE.PlaneGeometry(190, 1.2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xbfd4e0, transparent: true, opacity: o, depthWrite: false }), 0, 0.2, z, g);
+      const pines = Array.from({ length: 30 }, (_, i) => [-84 + i * 5.8, -44 + (i % 3) * 3, rand(17, 25)]); many(g, cyl(0.01, 0.02, 1, 7), wood, pines.map(([x, z, h]) => [x, h / 2, z, 0, 0, h])); clumps(g, pines.flatMap(([x, z, h]) => Array.from({ length: 11 }, (_, k) => { const t = k / 10, r = h * 0.16 * sin((0.2 + t * 0.8) * PI); return [x + sin(k * 2.4) * r, h * (0.35 + t * 0.65), z + cos(k * 2.4) * r, k, 0, h * 0.085]; })));
+      stack(g, white, [[9, 10, 1.4], [2.6, 3, 15], [8, 3, 2], [8.4, 8.4, 0.8, trim]], 28, 0, 0.8, -22); ring(20, 7.9, (x, z) => add(box(0.14, 1.8, 0.14), steel, x, 20.6, -22 + z, g)); add(new THREE.TorusGeometry(7.9, 0.12, 6, 40), steel, 0, 21.5, -22, g).rotation.x = PI / 2; add(faceted(cyl(0.1, 7.6, 4, 8)), lit(0x2f7fc0), 0, 28, -22, g); many(g, cyl(0.2, 0.2, 7, 6), white, Array.from({ length: 6 }, (_, i) => [sin(i * PI / 3) * 6, 23, -22 + cos(i * PI / 3) * 6]));
+      for (let i = 0; i < 22; i++) { const x = -72 + i * 6.8, z = -10 - (i % 2) * 5; if (Math.abs(x) < 7) continue; add(cyl(0.07, 0.07, 3.4, 5), wood, x, 2.4, z, g); add(faceted(cyl(0.05, 2.1, 0.9, 10)), lit(COLORS[i % 5]), x, 4.4, z, g); for (const k of [-1, 1]) add(box(0.8, 0.14, 2.2), white, x + k, 1.4, z + 0.4, g).rotation.x = 0.22; }
+      for (const x of [-34, 36]) { for (let i = 0; i < 6; i++) limb(g, wood, [x + sin(i) * 1.8, 0.8, -4 + cos(i) * 1.8], [x, 3.4, -4], 0.22); add(new THREE.ConeGeometry(1, 3.4, 10), new THREE.MeshBasicMaterial({ color: 0xff8a2a }), x, 2.8, -4, g); } // กองไฟ
+      crowd(g, 420, () => [rand(-64, 64), 0.9, rand(-20, 0), rand(-0.4, 0.4)]); return 34;
+    },
+    dune(g) { // เนินทรายงาม
+      const n = 90, geo = new THREE.PlaneGeometry(130, 78, n, 56); geo.rotateX(-PI / 2); const p = geo.attributes.position;
+      const high = (x, z) => { const e = Math.max(0, 1 - (x / 64) ** 2 - ((z + 12) / 38) ** 2), wave = 0.5 + 0.5 * sin(x * 0.09 + z * 0.11 + 1.4 * sin(x * 0.045)); return e <= 0 ? -1.5 : Math.sqrt(e) * (6 + 20 * wave ** 1.6 * Math.min(1, e * 1.6)) + 0.12 * sin(x * 2.2 + z * 1.4) - 0.6; };
+      for (let i = 0; i < p.count; i++) { p.setZ(i, p.getZ(i) - 12); p.setY(i, high(p.getX(i), p.getZ(i))); } geo.computeVertexNormals(); add(geo, sand, 0, 0, 0, g);
+      const spots = Array.from({ length: 260 }, () => [rand(-56, 56), rand(-40, 16)]).filter(([x, z]) => high(x, z) > 1); const blade = petal; many(g, blade, lit(0x7a8a4a), spots.flatMap(([x, z]) => [0, 1, 2].map(i => [x + i * 0.3, high(x, z) - 0.1, z, i * 2, 0.3, rand(1, 2.2)])));
+      for (let i = 0; i < 40; i++) { const t = i / 39, x = -26 + t * 40, z = 20 - t * 30; add(box(3.6, 0.25, 1.3), plank, x, high(x, z) + 0.5, z, g).rotation.y = 0.9; } trees(g, Array.from({ length: 12 }, (_, i) => { const x = -50 + i * 9; return [x, Math.max(0, high(x, -36)), -36, rand(4, 7)]; }).filter(([, y]) => y > 0.5));
+      crowd(g, 240, () => { for (;;) { const x = rand(-50, 50), z = rand(-16, 18), y = high(x, z); if (y > 1) return [x, y, z, rand(0, 6)]; } }); for (const [x, z, t] of [[-44, 32, 0.6], [40, 34, -0.7]]) boat(g, x, z, t); return 32;
+    },
+    island(g) { // เกาะช้าง: ภูเขาป่าทึบ น้ำตก และหมู่บ้านบนสะพานไม้บางเบ้า
+      hill(g, -30, -4, -44, 44, 40, 24); hill(g, 24, -4, -50, 50, 54, 26); hill(g, 66, -4, -40, 26, 24, 18); for (const [w, y, z] of [[4, 26, -26], [5.4, 14, -23]]) cascade(g, w, 14, 8, y, z, -0.15); add(ball(1), rock, 8, 2, -22, g).scale.set(10, 6, 6);
+      for (let i = 0; i < 7; i++) hut(g, -48 + i * 13, -6 + (i % 2) * 3, 0, 3.4); add(box(100, 0.5, 4), plank, -6, 3.2, 3.6, g); add(box(5, 0.5, 36), plank, 40, 3.2, 16, g); many(g, cyl(0.25, 0.25, 5, 6), wood, Array.from({ length: 34 }, (_, i) => [-54 + (i >> 1) * 5.8, 1, i % 2 ? 5 : 2.2]));
+      stack(g, white, [[2.6, 3.4, 15], [3.8, 3.6, 0.8, lit(0xc0303a)], [2, 2, 3, warm], [0.1, 2.8, 3, lit(0xc0303a)]], 20, 40, 3, 33); crowd(g, 170, () => [rand(-52, 40), 3.5, rand(2.2, 5), 0]); for (const [x, z, t] of [[-34, 22, 0.5], [-6, 28, -0.6], [18, 20, 1]]) boat(g, x, z, t); return 54;
+    },
+    lake(g, { camp }) { // ปางอุ๋ง: ทิวสนริมทะเลสาบหมอก
       add(cyl(60, 62, 2, 48), leafy, 0, 0.4, -40, g);
       for (const [x, r, h] of [[-50, 44, 32], [10, 56, 42], [62, 40, 28]]) hill(g, x, -2, -92, r, h, 26);
-      const pines = Array.from({ length: 64 }, () => [rand(-56, 56), rand(-38, -11), rand(18, 31)]); // สนสามใบ
+      if (camp) trees(g, Array.from({ length: 34 }, () => [rand(-56, 56), 0, rand(-38, -14), rand(5, 9)]));
+      const pines = Array.from({ length: camp ? 1 : 64 }, () => [rand(-56, 56), rand(-38, -11), rand(18, 31)]); // สนสามใบ
       many(g, cyl(0.008, 0.018, 1, 7), wood, pines.map(([x, z, h]) => [x, h / 2, z, 0, 0, h]));
       clumps(g, pines.flatMap(([x, z, h]) => Array.from({ length: 13 }, (_, k) => { const t = k / 12, a = k * 2.4, r = (1 - t) * h * 0.13; return [x + sin(a) * r, h * (0.4 + t * 0.6), z + cos(a) * r, a, 0, h * (0.1 - t * 0.055)]; })));
       for (const [x, z, c] of [[-30, -8, 0xd8743a], [-20, -6, 0x3a7fc0], [24, -7, 0xe0b040], [35, -9, 0x4a9a5a]]) { add(faceted(cyl(0.05, 2.6, 2.6, 4)), lit(c), x, 2.6, z, g).rotation.y = PI / 4; add(ball(0.3, 8, 6), warm, x, 1.9, z + 2.4, g); } // เต็นท์
@@ -801,37 +1020,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       if (karsts) for (const [x, z] of [[-34, 34], [36, 28], [52, 44]]) karst(g, x, z, 7, 24);
       return h + 10;
     },
-    bridge(g) { // สะพานข้ามแม่น้ำแคว
-      const steel = lit(0x3a3f47), pier = lit(0xa39c8c);
-      add(box(190, 1.2, 6), steel, 0, 14, 0, g);
-      for (let i = -4; i <= 4; i++) stack(g, pier, [[3, 4, 13.5]], 4, i * 20, 0, 0);
-      for (let i = -4; i < 4; i++) for (const z of [-3, 3]) {
-        const boxy = i === -1 || i === 0; // สองช่วงกลางเป็นทรงเหลี่ยม
-        if (boxy) { add(box(18, 0.8, 0.8), steel, i * 20 + 10, 22, z, g); for (const s of [-1, 1]) { const b = add(box(0.8, 9, 0.8), steel, i * 20 + 10 + s * 9.4, 18, z, g); b.rotation.z = s * 0.25; } }
-        else add(new THREE.TorusGeometry(10, 0.5, 6, 24, PI), steel, i * 20 + 10, 14, z, g).scale.y = 0.85;
-        for (let k = 1; k < 5; k++) add(box(0.4, boxy ? 8 : 8.5 * sin(k * PI / 5), 0.4), steel, i * 20 + k * 4, 14 + (boxy ? 4 : 4.2 * sin(k * PI / 5)), z, g);
-      }
-      many(g, box(0.5, 0.25, 5.4), wood, Array.from({ length: 150 }, (_, i) => [-94 + i * 1.26, 14.75, 0])); for (const z of [-1.2, 1.2]) add(box(190, 0.25, 0.2), lit(0xb8bcc4, { metalness: 0.8, roughness: 0.3 }), 0, 15, z, g);
-      many(g, ball(0.16, 6, 5), lit(0x9aa0a8), Array.from({ length: 300 }, (_, i) => [-93 + (i >> 1) * 1.24, 14, i % 2 ? 3.1 : -3.1]));
-      const coach = (x, len, c) => {
-        add(box(len, 3.8, 3.6), lit(c), x, 17.9, 0, g); const top = add(new THREE.CylinderGeometry(1.9, 1.9, len + 0.4, 18, 1, false, 0, PI), lit(0xb0b4ba), x, 19.7, 0, g); top.rotation.set(0, 0, PI / 2); top.scale.x = 0.45;
-        for (const z of [-1.84, 1.84]) { many(g, box(0.95, 1.2, 0.1), warm, Array.from({ length: Math.floor(len / 1.5) - 1 }, (_, i) => [x - len / 2 + 1.5 + i * 1.5, 18.5, z])); add(box(len, 0.3, 0.1), lit(WHITE), x, 17.2, z, g); }
-        many(g, new THREE.CylinderGeometry(0.55, 0.55, 0.3, 16).rotateX(PI / 2), dark, [-1, 1].flatMap(e => [-0.8, 0.8].flatMap(d => [-1.3, 1.3].map(z => [x + e * (len / 2 - 2) + d, 15.6, z]))));
-      };
-      coach(-30, 10, 0x2a5a3a); add(cyl(0.5, 0.6, 1.2, 10), dark, -33, 20.9, 0, g); add(ball(0.5, 10, 8), warm, -35.1, 18.6, 0, g); for (let i = 0; i < 4; i++) coach(-17.5 + i * 13.6, 13, i % 2 ? 0xa8402a : 0xc9862a);
-      for (let i = -5; i <= 4; i++) add(rough(ball(1, 16, 10), i, 0.08), rock, i * 20 + 3, 0, 5, g).scale.set(3, 1.2, 2.4);
-      for (const x of [-32, 28]) boat(g, x, 24, 1.3);
-      for (const s of [-1, 1]) hill(g, s * 96, -4, -10, 26, 18, 40);
-      return 24;
-    },
-    market(g, { boats = 6 }) {
-      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) hut(g, s * 24, -34 + i * 17, -s * PI / 2, 3);
-      add(box(30, 0.8, 4), wood, 0, 9, -30, g); for (const s of [-1, 1]) add(box(14, 0.8, 4), wood, s * 20, 6, -30, g).rotation.z = -s * 0.5;
-      for (let i = 0; i < boats; i++) { boat(g, (i % 3 - 1) * 9, -20 + i * 8, 0.3 - (i % 2) * 0.6, [0xff7a2a, 0xffd23a, 0xd83a5a][i % 3]); }
-      for (const s of [-1, 1]) { trees(g, Array.from({ length: 9 }, (_, i) => [s * (36 + (i * 5) % 9), 0, -44 + i * 9, rand(5, 8)])); add(box(26, 1.2, 84), lit(0x6b5a44), s * 42, 0, -8, g); for (let i = 0; i < 3; i++) palm(g, s * 33, -26 + i * 18, rand(11, 15)); }
-      for (let i = 0; i < 12; i++) { const lx = -18 + i * 3.3, ly = 13 - sin(i / 11 * PI) * 3; add(ball(0.9, 14, 10), new THREE.MeshBasicMaterial({ color: 0xd0402c }), lx, ly, 0, g).scale.y = 0.85; for (const e of [-1, 1]) add(cyl(0.35, 0.35, 0.16, 10), trim, lx, ly + e * 0.78, 0, g); }
-      return 16;
-    },
     city(g, { river }) {
       towers(g, 22, 40);
       if (river) { // ไอคอนสยาม
@@ -847,34 +1035,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       many(g, box(0.12, 0.12, 14), lit(0xc8ced8), Array.from({ length: 9 }, (_, i) => [-14 + i * 3.5, 20, 6])); many(g, cyl(0.45, 0.6, 0.9, 10), warm, Array.from({ length: 14 }, (_, i) => [-13 + i * 2, 19.3, 12])); for (const [x, c] of [[-6, 0xc03030], [0, 0xffffff], [6, 0x2f6fb5]]) person(g, x, 2, 9, 0, c, false);
       for (const z of [-1, 13]) add(box(31, 0.8, 0.8), lit(0xc8ced8), 0, 20, z, g);
       for (const s of [-15, 15]) { add(box(1.2, 20, 1.2), lit(WHITE), s, 10, 6, g); add(ball(1.2), warm, s, 21, 6, g); }
-      return 50;
-    },
-    church(g) { // อาสนวิหารสองหอคอย
-      const m = lit(0xd9d2bd), slate = lit(0x4a5568);
-      add(box(18, 20, 44), m, 0, 10, -8, g); add(box(9, 30, 1), m, 0, 15, 14.6, g); fringe(g, trim, 6, 30, 5, 1.6, true, 0, 11, 0);
-      gable(21, 13, 46, 20, g, slate);
-      many(g, box(0.4, 9, 2.2), warm, Array.from({ length: 14 }, (_, i) => [(i % 2 ? 1 : -1) * 9.05, 10, -26 + (i >> 1) * 5.6]));
-      for (const s of [-1, 1]) { stack(g, m, [[5.6, 6, 34], [6.2, 6, 1.2, trim], [0.15, 5.4, 20, slate]], 4, s * 9, 0, 15); for (const y of [12, 26]) add(box(2.4, 6, 0.4), warm, s * 9, y, 19.4, g); }
-      add(cyl(2.8, 2.8, 0.4, 24), new THREE.MeshBasicMaterial({ color: 0x4a6fc8 }), 0, 16, 15.2, g).rotation.x = PI / 2; add(new THREE.TorusGeometry(3, 0.35, 8, 32), trim, 0, 16, 15.4, g); for (let i = 0; i < 4; i++) add(box(0.22, 5.6, 0.3), trim, 0, 16, 15.5, g).rotation.z = i * PI / 4;
-      for (const s of [-1, 1]) { // ค้ำยันผนัง กางเขน ขอบหน้าต่างโค้งแหลม
-        many(g, box(1.6, 15, 1.4), m, Array.from({ length: 8 }, (_, i) => [s * 9.8, 7.5, -29 + i * 5.6])); many(g, new THREE.ConeGeometry(0.9, 2.6, 4), slate, Array.from({ length: 8 }, (_, i) => [s * 9.8, 16.2, -29 + i * 5.6]));
-        for (const [w2, h2, y] of [[0.3, 3.4, 56.6], [1.9, 0.3, 57.2]]) add(box(w2, h2, 0.3), trim, s * 9, y, 15, g);
-        for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(new THREE.ConeGeometry(0.7, 5, 6), slate, s * 9 + cx * 3.7, 37.4, 15 + cz * 3.7, g);
-        for (const y of [12, 26]) { add(new THREE.ConeGeometry(1.7, 2.4, 4), warm, s * 9, y + 4, 19.35, g).scale.z = 0.1; for (const e of [-1, 0, 1]) add(box(0.2, 7, 0.3), m, s * 9 + e * 1.2, y, 19.65, g); for (const e of [-2.4, 0, 2.4]) add(box(3, 0.16, 0.3), m, s * 9, y + e, 19.65, g); }
-        for (const y of [7.6, 21, 32]) add(box(9.2, 0.5, 9.2), m, s * 9, y, 15, g);
-      }
-      for (const [r, x2] of [[3, 0], [2.5, 0]]) add(new THREE.TorusGeometry(r, 0.3, 8, 30, PI), m, x2, 7.4, 14.9 + r * 0.05, g); for (let i = 0; i < 5; i++) add(box(14 - i * 1.6, 0.4, 1.4), m, 0, 0.2 + i * 0.4, 22 - i * 1.2, g);
-      add(box(4, 8, 0.6), wood, 0, 4, 14.8, g); add(box(0.12, 8, 0.2), dark, 0, 4, 15.2, g);
-      return 55;
-    },
-    cubes(g) { // พิพิธภัณฑ์วิทยาศาสตร์: ลูกบาศก์สามลูกตั้งบนมุม
-      const art = document.createElement('canvas'); art.width = art.height = 512; const d = art.getContext('2d');
-      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = rand(205, 255) | 0; d.fillStyle = `rgb(${v},${v},${v})`; d.fillRect(x * 32 + 1, y * 32 + 1, 30, 30); }
-      const panels = new THREE.CanvasTexture(art); panels.colorSpace = THREE.SRGBColorSpace; panels.anisotropy = 8;
-      add(box(44, 6, 20), windows[1], 0, 3, -4, g); add(box(47, 0.8, 23), lit(0xd0d4da), 0, 6.3, -4, g); add(box(12, 4.6, 0.4), warm, 0, 2.4, 6.2, g); many(g, box(0.2, 4.8, 0.6), dark, Array.from({ length: 7 }, (_, i) => [-6 + i * 2, 2.4, 6.4]));
-      many(g, cyl(0.3, 0.3, 12, 10), lit(0xd0d4da), [[-14, 6, 10], [14, 6, 10], [-22, 6, 0], [22, 6, 0]]); add(box(20, 2.2, 0.4), sign('SCIENCE MUSEUM', '#ffffff', '#1a2c58', 1024, 112), 0, 7.6, 7.8, g);
-      const skins = [0x6f8fc9, 0xc9ced8, 0x4a6aa8].map(c => mat(c, { metalness: 0.55, roughness: 0.3, envMap: env, envMapIntensity: 0.7, emissive: 0x0a1020, map: panels }));
-      for (const [i, x, y, z, s] of [[0, -14, 19, 0, 22], [1, 14, 19, -2, 22], [2, 0, 27, -10, 26]]) { const c = add(box(s, s, s), skins[i], x, y, z, g); c.rotation.set(0.615, 0, PI / 4); c.add(new THREE.LineSegments(new THREE.EdgesGeometry(c.geometry), new THREE.LineBasicMaterial({ color: 0xffd98a }))); }
       return 50;
     },
     crocodile(g) { // บึงสีไฟ: รูปปั้นจระเข้ชาละวัน
@@ -896,45 +1056,6 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
         for (const [x, z] of [[-14, -1], [10, -1]]) { const elbow = [x - 2, 5, z + e * 9], foot = [x + 1.5, 0.8, z + e * 10.5]; limb(g, m, [x, 7, z + e * 4], elbow, 2.1); limb(g, m, elbow, foot, 1.5); for (let k = -1; k <= 1; k++) { limb(g, m, foot, [foot[0] + 3, 0.5, foot[2] + k * 1.5], 0.55); add(new THREE.ConeGeometry(0.3, 1.1, 6), lit(0xf4efdc), foot[0] + 4, 0.5, foot[2] + k * 1.7, g).rotation.z = -PI / 2; } }
       }
       return 26;
-    },
-    hillPalace(g) { // เขาวัง
-      for (const [x, r, h] of [[-26, 24, 22], [0, 26, 30], [26, 22, 20]]) hill(g, x, 0, -4, r, h, 20);
-      stack(g, lit(WHITE), [[4, 5, 3], [3.4, 3.8, 5], [1.2, 3, 5], [0.1, 1, 12]], 24, -26, 21, -4);
-      for (let i = 0; i < 46; i++) { const t = i / 45; add(box(4.4, 0.5, 1), lit(WHITE), sin(t * 5) * 4, 1 + t * 26, 17.5 - t * t * 14, g); } // บันไดขึ้นเขา
-      many(g, box(1, 2, 0.7), lit(WHITE), Array.from({ length: 34 }, (_, i) => [-16.5 + i, 28 - Math.abs(i - 16.5) * 0.12, 5.4]));
-      const palace = new THREE.Group(); palace.position.set(0, 28, -4); g.add(palace);
-      add(box(24, 8, 12), lit(WHITE), 0, 4, 0, palace); for (let i = -4; i <= 4; i++) add(box(1.3, 4, 0.3), warm, i * 2.5, 4, 6.1, palace);
-      many(palace, cyl(0.35, 0.4, 8, 10), lit(WHITE), Array.from({ length: 10 }, (_, i) => [-11.2 + i * 2.5, 4, 7.4])); add(box(25, 0.6, 3), lit(WHITE), 0, 8, 7, palace);
-      gable(27, 6, 14, 8, palace);
-      const top = stack(g, lit(WHITE), [[3, 3, 14], [3.6, 3.6, 1, trim], [2.6, 2.6, 4, warm], [0.2, 3, 4, trim]], 16, 11, 34, -4);
-      stack(g, lit(0x9a8a7a), [[3.6, 4, 9], [0.4, 3.4, 9]], 8, 26, 19, -4);
-      return top;
-    },
-    skywalk(g) { // อัยเยอร์เวง
-      for (const [x, r, h] of [[-30, 30, 26], [26, 34, 30]]) hill(g, x, -2, -14, r, h, 24);
-      const steel = lit(0xd8dde4);
-      stack(g, steel, [[2, 3, 40]], 12, 0, 0, -6);
-      for (const s of [-1, 1]) { const leg = add(cyl(0.7, 0.7, 42, 8), steel, s * 9, 20, -6, g); leg.rotation.z = s * 0.42; }
-      add(box(6, 0.5, 46), steel, 0, 40, 6, g); const glass = new THREE.MeshStandardMaterial({ color: 0x9fd8ff, emissive: 0x1a3a4c, transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.4, side: THREE.DoubleSide });
-      add(cyl(9, 9, 0.5, 40), glass, 0, 40, 30, g); add(new THREE.TorusGeometry(9, 0.45, 8, 48), steel, 0, 40, 30, g).rotation.x = PI / 2; add(new THREE.TorusGeometry(9, 0.16, 8, 48), trim, 0, 42.6, 30, g).rotation.x = PI / 2;
-      add(cyl(9, 9, 2.4, 40, true), glass, 0, 41.4, 30, g); many(g, cyl(0.09, 0.09, 2.6, 6), steel, Array.from({ length: 24 }, (_, i) => [sin(i * PI / 12) * 9, 41.3, 30 + cos(i * PI / 12) * 9]));
-      for (const s of [-3, 3]) { add(box(0.18, 0.18, 38), trim, s, 42.6, 2, g); many(g, cyl(0.08, 0.08, 2.6, 6), steel, Array.from({ length: 20 }, (_, i) => [s, 41.3, -17 + i * 2]));
-        add(box(0.4, 0.4, 44), steel, s, 36, 5, g); for (let i = 0; i < 11; i++) limb(g, steel, [s, i % 2 ? 40 : 36, -17 + i * 4], [s, i % 2 ? 36 : 40, -13 + i * 4], 0.16); } // โครงถักใต้ทางเดิน
-      for (let i = 0; i < 5; i++) limb(g, steel, [0, 24, -4], [(i - 2) * 1.4, 36, 8 + i * 4], 0.35);
-      for (let i = 0; i < 14; i++) person(g, rand(-2.4, 2.4), 40.3, -10 + i * 3.4, rand(0, 6), pick([0xd83a4a, 0xffffff, 0x2f7fc0, 0xffb530]), false);
-      for (const [z, n] of [[8, 90], [30, 90], [44, 60]]) mist(g, 110, 3, z, n); // ทะเลหมอก
-      return 48;
-    },
-    spring(g) { // บ่อน้ำร้อน
-      const water = mat(0x2f9a94, { roughness: 0.08, metalness: 0.2, envMap: env, envMapIntensity: 0.6, emissive: 0x0c3a38 });
-      for (const [x, z] of [[-10, 20], [9, 19]]) { person(g, x, 0, z, 2, 0xffffff, false); add(box(5, 0.4, 1.4), plank, x + 3, 1, z, g); }
-      for (const [x, z, r] of [[0, 6, 12], [-22, 0, 7], [21, -4, 8]]) {
-        add(cyl(r, r + 1.5, 3, 24), rock, x, 1.5, z, g); add(cyl(r - 1.4, r - 1.4, 0.4, 24), water, x, 3.1, z, g);
-        many(g, rough(ball(1, 14, 10), 3, 0.1), rock, Array.from({ length: Math.round(r * 2.6) }, (_, i) => { const a = i / Math.round(r * 2.6) * PI * 2; return [x + sin(a) * r, 3, z + cos(a) * r, rand(0, 6), 0, rand(0.7, 1.4)]; }));
-        const steam = new THREE.Group(); steam.position.set(x, 0, 0); g.add(steam); mist(steam, r * 1.4, 4, z, 70);
-      }
-      for (const [x, r, h] of [[-26, 26, 34], [16, 34, 42]]) hill(g, x, -2, -36, r, h, 16);
-      return 42;
     },
   };
 
