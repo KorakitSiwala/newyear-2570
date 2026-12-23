@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สวัสดีปีใหม่ 2570</title>
+<meta name="claude:search" content="การ์ดอวยพรปีใหม่ 2570 (2027) ภาษาไทย เปิดซองจดหมายอวยพรแล้วเข้าสู่แผนที่ประเทศไทย 3 มิติ นับถอยหลังจุดพลุทีละจังหวัดครบ 77 จังหวัด เริ่มที่ภาคอีสาน มีฉากหอโหวดยามค่ำ มีเสี่ยงเซียมซีปีใหม่ และพลุเหนือหอโหวดร้อยเอ็ดและเงาสะท้อนในน้ำ ลากเพื่อหมุนมุมมอง กดเริ่มโชว์เพื่อนับถอยหลังและชมพลุพร้อมเสียง แตะเพื่อจุดพลุ กดลุ้นสุ่มพรสามระดับ. 3D New Year fireworks over the Roi Et Tower.">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Chonburi&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    height: 100vh; height: 100dvh; overflow: hidden;
+    background: linear-gradient(#03040f, #101038 65%, #05061a);
+    color: #fff7e8; font-family: Anuphan, sans-serif; text-align: center;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  main {
+    position: fixed; inset: auto 0 0; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 16px 14px;
+    background: linear-gradient(transparent, #03040fcc 45%);
+    text-shadow: 0 1px 8px #000;
+  }
+  h1 { font: 400 clamp(1.8rem, 6vw, 3.4rem)/1.35 Chonburi, serif; text-shadow: 0 0 28px #ff5c9daa, 0 2px 6px #000; }
+  #wish { line-height: 1.6; max-width: 34em; min-height: 3.2em; text-wrap: balance; }
+  #wish b { display: block; font: 400 1.3rem/1.5 Chonburi, serif; }
+  #wish.rank0 b { color: #ffcf5c; }
+  #wish.rank1 b { color: #59e3ff; text-shadow: 0 0 16px #59e3ff; }
+  #wish.rank2 b { color: #ffcf5c; font-size: 1.8rem; text-shadow: 0 0 20px #ff5c9d, 0 0 8px #ffcf5c; }
+  button {
+    pointer-events: auto; cursor: pointer;
+    font: 600 1rem Anuphan, sans-serif; color: #1a0b2e; background: #ffcf5c;
+    border: 0; border-radius: 99px; padding: 11px 28px; box-shadow: 0 0 24px #ffcf5c55;
+  }
+  button:focus-visible { outline: 3px solid #59e3ff; outline-offset: 4px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  button.alt { background: #0b0d2acc; color: #fff7e8; box-shadow: inset 0 0 0 1px #ffcf5c99; }
+  button:disabled { opacity: .5; cursor: default; }
+  #big { position: fixed; inset: 16% 0 auto; pointer-events: none; font: 400 clamp(5rem, 22vw, 12rem)/1.2 Chonburi, serif; text-shadow: 0 0 40px #ff5c9d, 0 4px 12px #000; }
+  #count { font-size: .85rem; color: #c3c7f5; font-variant-numeric: tabular-nums; }
+  /* ซองจดหมาย */
+  dialog[open] { display: flex; flex-direction: column; align-items: center; }
+  dialog { margin: auto; border: 0; background: none; color: inherit; max-width: 100vw; max-height: 100dvh; padding: 16px; overflow: hidden auto; text-align: center; }
+  dialog::backdrop { background: #03040fe6; }
+  .envelope { position: relative; flex-shrink: 0; width: min(330px, 86vw); height: 210px; margin: 200px 0 20px; padding: 0; border: 0; border-radius: 8px; box-shadow: 0 30px 45px -12px #000c, 0 8px 16px #0008;
+    background: linear-gradient(#4d0810, #7c101d 70%); animation: hover 3.5s ease-in-out infinite; }
+  .envelope.opened { animation-play-state: paused; }
+  .envelope.opened:focus-visible { outline: 0; }
+  .envelope span { position: absolute; pointer-events: none; } /* ตราที่ร่วงแล้วโปร่งใสแต่ยังบังปุ่มด้านล่างได้ */
+  .front { inset: 0; z-index: 2; border-radius: 8px; clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+    background:
+      linear-gradient(to top right, transparent calc(50% - 6px), #0000003a 50%, #ffffff1c calc(50% + 1px), transparent calc(50% + 8px)) left bottom / 50% 100% no-repeat,
+      linear-gradient(to top left, transparent calc(50% - 6px), #0000003a 50%, #ffffff1c calc(50% + 1px), transparent calc(50% + 8px)) right bottom / 50% 100% no-repeat,
+      linear-gradient(160deg, #b51b2b, #9c1423 55%, #86101e); }
+  .flap { inset: 0 0 auto; height: 124px; z-index: 3; transform-origin: top; clip-path: polygon(0 0, 100% 0, 54% 95%, 50% 100%, 46% 95%);
+    background: linear-gradient(#0000 55%, #0000002e), #bd1e2f; }
+  .seal { left: calc(50% - 34px); top: 88px; z-index: 4; width: 68px; height: 68px; }
+  .seal i { position: absolute; inset: 0; border-radius: 50%; font: 400 1.1rem/68px Chonburi, serif; font-style: normal; color: #7a1420;
+    background: radial-gradient(circle at 35% 30%, #fff0b8, #ffcf5c 40%, #b9822a); box-shadow: inset 0 0 0 4px #c9933388, 0 3px 6px #0007; }
+  .seal i:first-child { clip-path: polygon(0 0, 56% 0, 42% 32%, 58% 52%, 44% 74%, 52% 100%, 0 100%); }
+  .seal i:last-child { clip-path: polygon(56% 0, 100% 0, 100% 100%, 52% 100%, 44% 74%, 58% 52%, 42% 32%); }
+  .letter { left: 14px; right: 14px; top: 12px; height: 186px; z-index: 1; overflow: hidden; padding: 18px 16px; border-radius: 4px; color: #3a1420; line-height: 1.6;
+    background: linear-gradient(#0000 49%, #0000001a 50%, #ffffff80 51%, #0000 53%), linear-gradient(120deg, #fffaf0, #f6ead2); box-shadow: 0 -2px 10px #0005; }
+  .letter b { display: block; font: 400 1.5rem/1.6 Chonburi, serif; color: #a51626; }
+  /* ลำดับ: ตราแตก → ฝาพลิกเปิด → จดหมายเลื่อนออกจากซอง → ลอยมาด้านหน้า */
+  .opened .seal i:first-child { animation: crack-left .6s ease-in forwards; }
+  .opened .seal i:last-child { animation: crack-right .6s ease-in forwards; }
+  .opened .flap { animation: flap .8s .35s forwards; }
+  .opened .letter { animation: letter 1.8s 1.1s cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes hover { 50% { transform: translateY(-8px) rotate(-1deg); } }
+  @keyframes crack-left { 30% { transform: translate(-4px, 0) rotate(-6deg); opacity: 1; } 100% { transform: translate(-34px, 110px) rotate(-70deg); opacity: 0; } }
+  @keyframes crack-right { 30% { transform: translate(4px, 0) rotate(6deg); opacity: 1; } 100% { transform: translate(34px, 120px) rotate(75deg); opacity: 0; } }
+  /* พลิกฝาแบบ 2 มิติ (ย่อจนแบนแล้วกางขึ้น) ไม่ใช้ 3D เพราะบางเบราว์เซอร์เรียงชั้นผิด
+     พ้นครึ่งทาง = เห็นด้านในของฝา และฝาย้ายไปอยู่หลังจดหมาย */
+  @keyframes flap {
+    0% { animation-timing-function: ease-in; }
+    49.9% { z-index: 3; background-color: #bd1e2f; }
+    50% { transform: scaleY(0); z-index: 0; background-color: #6a0c17; animation-timing-function: ease-out; }
+    100% { transform: scaleY(-.92); z-index: 0; background-color: #7c101d; }
+  }
+  @keyframes letter {
+    50% { transform: translateY(-188px) rotate(-1.5deg); height: 186px; z-index: 1; }
+    55% { z-index: 5; }
+    100% { transform: translateY(-112px) scale(1.07); height: 232px; z-index: 5; }
+  }
+  #enter { visibility: hidden; }
+  .opened ~ #enter { visibility: visible; transition: visibility 0s 2.8s; }
+  #hint { margin-bottom: 12px; }
+  /* เซียมซี */
+  .cup { position: relative; flex-shrink: 0; width: 130px; height: 170px; margin: 100px 0 20px; }
+  .cup i { position: absolute; bottom: 40px; width: 10px; height: 150px; border-radius: 5px; background: linear-gradient(#c62032 0 26px, #e8c789 26px); transform-origin: bottom; }
+  .cup .drum { position: absolute; inset: 40px 0 0; border-radius: 10px 10px 26px 26px; background: linear-gradient(90deg, #6d0d18, #c62032 45%, #6d0d18); border-top: 8px solid #ffcf5c; color: #ffcf5c; font: 400 1.6rem/110px Chonburi, serif; }
+  .shaking { animation: shake .25s linear infinite; }
+  @keyframes shake { 25% { transform: rotate(-14deg) translateY(-8px); } 75% { transform: rotate(14deg) translateY(4px); } }
+  .cup #stick { left: 60px; z-index: 0; transition: transform .6s; }
+  .cup.drawn #stick { transform: translateY(-64px); }
+  #fortune { width: min(340px, 88vw); margin-bottom: 16px; padding: 16px 20px; border-radius: 10px; background: #fff7e8; color: #3a1420; line-height: 1.7; }
+  #fortune b { display: block; font: 400 1.35rem/1.6 Chonburi, serif; color: #a51626; }
+  .row.tight { flex-shrink: 0; }
+  @media (prefers-reduced-motion: reduce) { .envelope, .envelope * { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; } .opened ~ #enter { transition: none; } }
+  /* โหมดแผนที่ */
+  .ui { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  body.map #tower-ui, body:not(.map) #map-ui, body:not(.map) #pin { display: none; }
+  #place { font: 400 clamp(1.5rem, 5vw, 2.4rem)/1.4 Chonburi, serif; }
+  #pin { position: fixed; left: 0; top: 0; pointer-events: none; font: 400 clamp(1.2rem, 4vw, 1.8rem)/1 Chonburi, serif; text-shadow: 0 0 24px #ff5c9d, 0 3px 10px #000; white-space: nowrap; }
+  #venue { font-weight: 600; font-size: 1.1rem; color: #ffcf5c; }
+  select { pointer-events: auto; font: 600 1rem Anuphan, sans-serif; color: #fff7e8; background: #0b0d2a; border: 1px solid #ffcf5c99; border-radius: 99px; padding: 10px 16px; max-width: 60vw; }
+  select:focus-visible { outline: 3px solid #59e3ff; outline-offset: 4px; }
+</style>
+</head>
+<body>
+<dialog id="card" aria-labelledby="hint">
+  <p id="hint">มีจดหมายถึงคุณ แตะซองเพื่อเปิด</p>
+  <button type="button" class="envelope" id="envelope" aria-label="เปิดซองจดหมาย">
+    <span class="letter"><b>สวัสดีปีใหม่ 2570</b>ขอให้คุณสุขภาพแข็งแรง การงานรุ่งเรือง เงินทองไหลมา และมีความสุขตลอดปี<br><small>ด้วยความปรารถนาดี</small></span>
+    <span class="front"></span><span class="flap"></span><span class="seal"><i>๒๕๗๐</i><i aria-hidden="true">๒๕๗๐</i></span>
+  </button>
+  <button type="button" id="enter">เคานต์ดาวน์ทั่วไทย</button>
+</dialog>
+<dialog id="siamsi" aria-labelledby="ask">
+  <p id="ask">ตั้งจิตอธิษฐาน แล้วกดเขย่า</p>
+  <div class="cup" aria-hidden="true">
+    <i style="left:28px; transform:rotate(-13deg)"></i><i style="left:44px; transform:rotate(-6deg)"></i>
+    <i id="stick"></i>
+    <i style="left:76px; transform:rotate(7deg)"></i><i style="left:92px; transform:rotate(14deg)"></i>
+    <div class="drum">เซียมซี</div>
+  </div>
+  <div id="fortune" role="status" hidden></div>
+  <div class="row tight">
+    <button type="button" id="shake">เขย่าเซียมซี</button>
+    <button type="button" id="closeSiamsi" class="alt">ปิด</button>
+  </div>
+</dialog>
+
+<div id="pin" aria-hidden="true"></div>
+<main>
+  <div class="ui" id="map-ui">
+    <h2 id="place" role="status">เคานต์ดาวน์ทั่วไทย</h2>
+    <p id="detail">แตะจังหวัดเพื่อเข้าไปเคานต์ดาวน์ที่นั่น ภูเขาและสีมาจากข้อมูลดาวเทียมจริง</p>
+    <div class="row">
+      <select id="jump" aria-label="เลือกจังหวัด"><option value="">เลือกจังหวัด</option></select>
+    </div>
+  </div>
+  <div class="ui" id="tower-ui">
+  <h1>สวัสดีปีใหม่ 2570</h1>
+  <p id="venue" role="status"></p>
+  <p id="wish" aria-live="polite">ขอให้ปีนี้เป็นปีที่สุขภาพแข็งแรง งานราบรื่น และมีเรื่องให้ยิ้มได้ทุกวัน</p>
+  <div class="row">
+    <button type="button" id="start">เริ่มโชว์พลุ</button>
+    <button type="button" id="game" class="alt">เสี่ยงเซียมซี</button>
+    <button type="button" id="again" class="alt">ลุ้นพรปีใหม่</button>
+    <button type="button" id="to-map" class="alt">กลับแผนที่</button>
+  </div>
+  </div>
+  <button type="button" id="mute" class="alt" aria-pressed="false">เปิดเสียง</button>
+  <p id="count"></p>
+</main>
+<div id="big" role="status"></div>
+
+<!-- ข้อความและนับถอยหลังแยกจากฉาก 3D เพื่อให้ยังใช้ได้แม้โหลด three.js ไม่สำเร็จ -->
+<script>
+const wishes = [
+  'ขอให้ปีนี้เป็นปีที่สุขภาพแข็งแรง งานราบรื่น และมีเรื่องให้ยิ้มได้ทุกวัน',
+  'ขอให้เงินทองไหลมาเทมา หยิบจับอะไรก็สำเร็จ',
+  'ขอให้คนที่คุณรักอยู่ใกล้\u00a0ๆ และมีเวลาให้กันมากกว่าเดิม',
+  'ขอให้กล้าเริ่มสิ่งใหม่ และพบว่ามันดีกว่าที่คิดไว้',
+  'ขอให้นอนเต็มอิ่ม ตื่นมาสดชื่น ใจเบาสบายตลอดปี',
+  'ขอให้โชคดีแวะมาหาบ่อย\u00a0ๆ แบบไม่ต้องนัดล่วงหน้า',
+];
+const wishEl = document.getElementById('wish');
+// สุ่มพรแบบลุ้น: หมุนเร็วแล้วช้าลง ก่อนเฉลยระดับความหายาก
+const rare = [
+  'ขอให้งานที่ทุ่มเทได้รับรางวัลใหญ่ และมีคนเห็นคุณค่า',
+  'ขอให้มีเงินเก็บก้อนโต และยังเหลือเที่ยวได้สบายใจ',
+  'ขอให้ได้ไปในที่ที่ฝันไว้ กับคนที่อยากไปด้วย',
+];
+const legend = [
+  'โชคใหญ่แห่งปี! ขอให้สิ่งที่คุณอธิษฐานไว้เป็นจริงทุกข้อ',
+  'สุดยอดดวง! ขอให้รวย แข็งแรง และมีความสุขพร้อมกันตลอดปี',
+];
+const again = document.getElementById('again');
+const any = list => list[Math.random() * list.length | 0];
+again.addEventListener('click', () => {
+  const r = Math.random();
+  const [rank, name, list] = r < 0.08 ? [2, 'พรระดับตำนาน', legend] : r < 0.35 ? [1, 'พรหายาก', rare] : [0, 'พรมงคล', wishes];
+  const final = any(list.filter(x => !wishEl.textContent.endsWith(x)));
+  const pool = [...wishes, ...rare, ...legend];
+  again.disabled = true;
+  wishEl.className = '';
+  wishEl.setAttribute('aria-live', 'off'); // ไม่ให้โปรแกรมอ่านหน้าจออ่านทุกข้อที่หมุนผ่าน
+  let delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 999 : 60;
+  (function spin() {
+    if (delay < 420) {
+      wishEl.textContent = any(pool);
+      dispatchEvent(new Event('wish-tick'));
+      setTimeout(spin, delay);
+      delay *= 1.14;
+      return;
+    }
+    wishEl.textContent = '…';
+    setTimeout(() => { // เว้นจังหวะก่อนเฉลย
+      const title = document.createElement('b');
+      title.textContent = name;
+      wishEl.setAttribute('aria-live', 'polite');
+      wishEl.replaceChildren(title, final);
+      wishEl.className = `rank${rank}`;
+      again.disabled = false;
+      dispatchEvent(new CustomEvent('wish-result', { detail: rank }));
+    }, 700);
+  })();
+});
+const newYear = new Date(2027, 0, 1);
+function tick() {
+  const s = Math.floor((newYear - Date.now()) / 1000);
+  document.getElementById('count').textContent = s > 0
+    ? `อีก ${s / 86400 | 0} วัน ${s / 3600 % 24 | 0} ชั่วโมง ${s / 60 % 60 | 0} นาที ${s % 60} วินาที จะถึงปีใหม่`
+    : 'ปีใหม่มาถึงแล้ว ขอให้มีความสุขมาก\u00a0ๆ';
+}
+tick(); setInterval(tick, 1000);
+const card = document.getElementById('card'), envelope = document.getElementById('envelope');
+card.showModal();
+envelope.addEventListener('click', () => {
+  if (envelope.classList.contains('opened')) return;
+  envelope.classList.add('opened');
+  dispatchEvent(new Event('envelope-open'));
+  document.getElementById('hint').textContent = 'จดหมายอวยพรของคุณ';
+});
+document.getElementById('enter').addEventListener('click', () => card.close());
+
+const fortunes = [
+  ['ดีมาก', 'การงานมีคนเห็นฝีมือ สิ่งที่รอมานานจะได้คำตอบที่น่าพอใจ'],
+  ['ดีมาก', 'การเงินไหลคล่อง มีโชคจากสิ่งที่ลงแรงไว้เมื่อปีก่อน'],
+  ['ดีเลิศ', 'ปีทองของคุณ คิดสิ่งใดมีคนช่วย ทำสิ่งใดมีทางไป'],
+  ['ดี', 'ความรักอบอุ่น คนใกล้ตัวคือกำลังใจที่ดีที่สุดของปีนี้'],
+  ['ดี', 'สุขภาพแข็งแรงขึ้นเมื่อให้เวลานอนและออกกำลังกายบ้าง'],
+  ['ดี', 'มีเกณฑ์ได้เดินทาง และพบคนที่พาโอกาสใหม่มาให้'],
+  ['ปานกลาง', 'ค่อยเป็นค่อยไป ครึ่งปีหลังสดใสกว่าครึ่งปีแรก'],
+  ['ปานกลาง', 'เก็บก่อนใช้ แล้วปลายปีจะยิ้มกว้างกว่าใคร'],
+  ['ดีมาก', 'ของหายจะได้คืน เพื่อนเก่าจะกลับมา เรื่องค้างใจจะคลี่คลาย'],
+  ['ดีเลิศ', 'โชคใหญ่มากับความกล้า เริ่มสิ่งที่อยากทำได้เลย'],
+];
+const siamsi = document.getElementById('siamsi'), cup = siamsi.querySelector('.cup');
+const fortune = document.getElementById('fortune'), shake = document.getElementById('shake');
+let timer;
+function resetCup() {
+  clearTimeout(timer);
+  cup.classList.remove('shaking', 'drawn');
+  fortune.hidden = true; shake.disabled = false; shake.textContent = 'เขย่าเซียมซี';
+}
+document.getElementById('game').addEventListener('click', () => { resetCup(); siamsi.showModal(); });
+document.getElementById('closeSiamsi').addEventListener('click', () => siamsi.close());
+siamsi.addEventListener('close', resetCup);
+shake.addEventListener('click', () => {
+  resetCup();
+  shake.disabled = true;
+  cup.classList.add('shaking');
+  dispatchEvent(new Event('siamsi-shake'));
+  timer = setTimeout(() => {
+    cup.classList.replace('shaking', 'drawn');
+    const n = Math.random() * fortunes.length | 0, [level, text] = fortunes[n];
+    const title = document.createElement('b');
+    title.textContent = `ใบที่ ${n + 1} ดวง${level}`;
+    fortune.replaceChildren(title, text);
+    fortune.hidden = false; shake.disabled = false; shake.textContent = 'เขย่าอีกครั้ง';
+    dispatchEvent(new Event('siamsi-result'));
+  }, 1600);
+});
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { regions, order, mapScene, animateMap } from './map.js';
+import { venues, onWater, placeBuilder } from './places.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = list => list[Math.random() * list.length | 0];
+const { PI, sin, cos } = Math;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.prepend(renderer.domElement);
+renderer.domElement.setAttribute('aria-hidden', 'true');
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x04051a);
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 3000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false; // ซูมเข้าไปดูรายละเอียดหอได้
+controls.minDistance = 90;
+controls.maxDistance = 450;
+controls.enableDamping = true;
+controls.minPolarAngle = 1.38; controls.maxPolarAngle = PI / 2 + 0.03; // กล้องต้องไม่มุดใต้น้ำ
+
+/* ---------- แสง ---------- */
+scene.add(new THREE.HemisphereLight(0x5566bb, 0x221a10, 0.7));
+const moon = new THREE.DirectionalLight(0xaabbff, 0.5);
+moon.position.set(-80, 120, 60);
+scene.add(moon);
+const spots = [];
+for (let i = 0; i < 4; i++) { // ไฟส่องหอจากฐาน
+  const a = i * PI / 2 + PI / 4;
+  const l = new THREE.PointLight(0xffb45a, 260, 120, 1.7);
+  l.position.set(sin(a) * 22, 14, cos(a) * 22);
+  scene.add(l);
+  spots.push(l);
+}
+const flashes = [0, 1, 2].map(() => scene.add(new THREE.PointLight(0xffffff, 0, 600, 1.4)) && scene.children.at(-1));
+let flashIndex = 0;
+
+/* ---------- หอโหวด (หน่วยเป็นเมตร พื้นดินอยู่ y=3 ยอดสุดอยู่ y=104 = สูง 101 ม.) ---------- */
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, ...o });
+function add(geo, material, x = 0, y = 0, z = 0, parent = scene) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+const cyl = (r1, r2, h, seg = 32, open = false) => new THREE.CylinderGeometry(r1, r2, h, seg, 1, open);
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function texture(w, h, draw, rx = 1, ry = 1) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx, ry);
+  t.anisotropy = 8;
+  return t;
+}
+const stripes = (bg, line, step, width) => g => {
+  g.fillStyle = bg; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = line;
+  for (let x = 0; x < 128; x += step) g.fillRect(x, 0, width, 128);
+};
+
+const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment()).texture;
+// แผ่นอะลูมิเนียมสีทอง มีรอยต่อแผ่นเป็นเส้น
+const panels = texture(128, 128, g => {
+  stripes('#f4c95a', '#c79a35', 32, 1)(g);
+  g.fillStyle = '#b98e2e'; g.fillRect(0, 0, 128, 2);
+}, 2, 1);
+const gold = (ry = 1) => {
+  const map = panels.clone(); map.repeat.set(2, ry);
+  return mat(0xffffff, { map, metalness: 0.55, roughness: 0.36, envMap: env, envMapIntensity: 0.55, emissive: 0x2e1c02 });
+};
+const trim = gold();
+const core = mat(0x8a8d93, { map: texture(128, 128, stripes('#c9cbd0', '#a9acb3', 64, 2), 6, 1), emissive: 0x101116 });
+const inside = mat(0x2a1c06, { side: THREE.DoubleSide });
+const warm = new THREE.MeshBasicMaterial({ color: 0xc08c48 });
+const white = mat(0xe8e2d4, { emissive: 0x2a2823 });
+const cream = mat(0xe6d3a3, { emissive: 0x100d06 });
+const green = mat(0x1d4a27, { emissive: 0x051207 });
+
+add(cyl(5.4, 5.6, 82), core, 0, 55);
+
+// ท่อ 12 ท่อเรียงรอบแกนแบบโหวด ความยาวไล่สั้นลงเป็นเกลียวเดียว (มุม 0 = ด้านหน้า, +90 = ขวา)
+const bottoms = Array.from({ length: 12 }, (_, i) => 14 + (i + 11) % 12 * 4.4); // รอยต่อยาว-สั้นอยู่ด้านหน้า เห็นแกนกลางเหมือนภาพจริง
+const PIPE = 2.15, RING = 7.2, FLOOR = 4.2, CROWN = 70, TOP = CROWN + FLOOR * 6;
+const spot = (i, r = RING) => [sin(i * PI / 6) * r, cos(i * PI / 6) * r];
+bottoms.forEach((bottom, i) => {
+  const [x, z] = spot(i), len = CROWN - bottom;
+  add(cyl(PIPE, PIPE, len, 28, true), gold(len / 6), x, bottom + len / 2, z);
+  add(new THREE.TorusGeometry(PIPE - 0.12, 0.16, 8, 28), trim, x, bottom, z).rotation.x = PI / 2;
+  add(cyl(PIPE - 0.25, PIPE - 0.25, 3, 28, true), inside, x, bottom + 1.5, z);
+  add(new THREE.CircleGeometry(PIPE - 0.25, 28), inside, x, bottom + 3, z).rotation.x = PI / 2;
+});
+
+// ยอดหอ: กระจกโค้งตามท่อแต่ละท่อ คั่นด้วยคิ้วทองทุกชั้น กระจกคือจอ LED
+const glazing = texture(128, 128, g => {
+  const shade = g.createLinearGradient(0, 0, 0, 128);
+  shade.addColorStop(0, '#ffffff'); shade.addColorStop(1, '#6a7488');
+  g.fillStyle = shade; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#10131c';
+  for (let x = 0; x < 128; x += 16) g.fillRect(x, 0, 3, 128);
+  g.fillRect(0, 60, 128, 3);
+});
+const leds = Array.from({ length: 6 }, () => new THREE.MeshBasicMaterial({ map: glazing }));
+const pane = cyl(2.25, 2.25, FLOOR - 1.2, 28, true), band = cyl(2.55, 2.55, 1.2, 28);
+for (let f = 0; f < 6; f++) {
+  const y = CROWN + f * FLOOR;
+  add(cyl(RING, RING, 0.6, 12), trim, 0, y, 0);
+  for (let i = 0; i < 12; i++) {
+    const [x, z] = spot(i);
+    add(band, trim, x, y + 0.6, z);
+    add(pane, leds[f], x, y + 1.2 + (FLOOR - 1.2) / 2, z);
+  }
+}
+for (let i = 0; i < 12; i++) {
+  const [x, z] = spot(i);
+  add(band, trim, x, TOP + 0.6, z);
+  add(new THREE.TorusGeometry(2.25, 0.09, 6, 28), trim, x, TOP + 2.2, z).rotation.x = PI / 2;
+}
+add(cyl(6, 6.4, 2, 32), trim, 0, TOP + 1, 0);
+const domeGlass = mat(0x2a2350, { metalness: 0.7, roughness: 0.18, envMap: env, emissive: 0x0d0a22 });
+add(new THREE.SphereGeometry(5.6, 32, 14, 0, PI * 2, 0, PI / 2), domeGlass, 0, TOP + 2, 0).scale.y = 0.62;
+for (let i = 0; i < 8; i++)
+  add(new THREE.TorusGeometry(5.62, 0.1, 6, 24, PI), trim, 0, TOP + 2, 0).rotation.y = i * PI / 8;
+scene.children.slice(-8).forEach(m => m.scale.y = 0.62);
+add(cyl(0.12, 0.3, 3, 8), trim, 0, 102, 0);
+add(new THREE.SphereGeometry(0.45, 8, 8), warm, 0, 103.55, 0);
+// ระเบียงชมวิวกลางแจ้งที่ยื่นออกด้านข้างยอดหอ
+const [dx, dz] = spot(9, 9.2);
+add(cyl(3, 2.4, 0.6, 24), trim, dx, TOP - 0.2, dz);
+for (const h of [1.2, 2.4]) add(new THREE.TorusGeometry(3, 0.09, 6, 32), white, dx, TOP + h, dz).rotation.x = PI / 2;
+for (let i = 0; i < 16; i++) add(cyl(0.08, 0.08, 2.4, 6), white, dx + sin(i * PI / 8) * 3, TOP + 1.2, dz + cos(i * PI / 8) * 3);
+
+// บีบเฉพาะแนวกว้างให้หอเพรียว ความสูงคงเดิม (ตอนนี้ mesh ในฉากมีแต่ชิ้นส่วนหอ)
+const tower = new THREE.Group();
+tower.add(...scene.children.filter(o => o.isMesh));
+tower.scale.set(0.72, 1, 0.72);
+scene.add(tower);
+
+/* ---------- อาคารฐาน: อิฐ ระแนงตั้ง คิ้วครีม และป้ายชื่อหอ ---------- */
+const brick = mat(0x9a4636, { map: texture(128, 128, g => {
+  g.fillStyle = '#d9cfc4'; g.fillRect(0, 0, 128, 128);
+  for (let row = 0; row < 16; row++)
+    for (let x = -16; x < 128; x += 32) { g.fillStyle = '#f7b8a4'; g.fillRect(x + (row % 2) * 16, row * 8, 30, 6); }
+}, 6, 1), emissive: 0x1c0905 });
+const roiEt = new THREE.Group(), island = new THREE.Group();
+const collect = (group, from) => group.add(...scene.children.slice(from));
+let mark = scene.children.length;
+const louvre = mat(0x6b3d28, { emissive: 0x180b05 });
+function octagon(radius, height, material, y) {
+  const m = add(cyl(radius, radius, height, 8), material, 0, y + height / 2, 0);
+  m.rotation.y = PI / 8;
+  return m;
+}
+octagon(15, 8, brick, 3); // ฐานกว้าง 30 ม.
+octagon(17, 1.3, cream, 11);
+octagon(12.5, 5.5, brick, 12.3);
+octagon(13.6, 0.9, white, 17.8);
+octagon(9, 2.4, brick, 18.7);
+for (let face = 0; face < 8; face++) {
+  const a = face * PI / 4;
+  for (let i = -5; i <= 5; i++) { // ระแนงตั้งรอบชั้นบน
+    const m = add(box(0.35, 5.5, 0.6), louvre, sin(a) * 11.9 + cos(a) * i * 0.8, 15, cos(a) * 11.9 - sin(a) * i * 0.8);
+    m.rotation.y = a;
+  }
+  for (let i = -2; i <= 2; i++) { // ช่องหน้าต่างเปิดไฟ
+    const m = add(box(1.7, 3.4, 0.2), warm, sin(a) * 13.95 + cos(a) * i * 2.2, 7, cos(a) * 13.95 - sin(a) * i * 2.2);
+    m.rotation.y = a;
+  }
+}
+for (const s of [-1, 1]) {
+  add(box(3.2, 14, 8), brick, s * 14.5, 10, 14);
+  const eave = add(box(12, 1.6, 12), cream, s * 20, 13.5, 8);
+  eave.rotation.z = -s * 0.22;
+  add(box(9, 9, 10), brick, s * 19.5, 7.5, 7);
+}
+add(box(28, 0.8, 8), white, 0, 9, 18);
+const sign = new THREE.MeshBasicMaterial({ color: 0xbbbbbb });
+add(box(27, 3, 0.6), cream, 0, 12.6, 21.6);
+add(new THREE.PlaneGeometry(26, 2.6), sign, 0, 12.6, 21.95);
+const drawSign = () => sign.map = texture(1024, 102, g => {
+  g.fillStyle = '#efe0b4'; g.fillRect(0, 0, 1024, 102);
+  g.fillStyle = '#7a1420'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '60px Chonburi, serif';
+  g.fillText('หอโหวด ๑๐๑   ROI ET TOWER', 512, 55);
+});
+drawSign();
+document.fonts.load('60px Chonburi', 'หอโหวด ROI').then(drawSign, () => {});
+for (const x of [-12, -4, 4, 12]) add(cyl(0.45, 0.45, 9, 10), white, x, 7.5, 21);
+
+/* ---------- เรือนไทยหลังคาแดง ศาลาริมน้ำ สวน และราวริมบึง ---------- */
+const roof = mat(0xa32a20, { map: texture(128, 128, stripes('#ffffff', '#c9b4ae', 8, 2), 4, 1), emissive: 0x240502 });
+function gable(w, h, d, y, parent, tiles = roof) {
+  const shape = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(p => new THREE.Vector2(...p)));
+  add(new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false }), tiles, 0, y, -d / 2, parent);
+  const slope = Math.atan2(h, w / 2), len = Math.hypot(w / 2, h);
+  for (const z of [-d / 2, d / 2])
+    for (const s of [-1, 1]) add(box(len + 0.6, 0.35, 0.4), white, s * w / 4, y + h / 2, z, parent).rotation.z = -s * slope;
+  add(cyl(0, 0.3, 3, 6), trim, 0, y + h + 1.2, d / 2, parent);
+}
+function hall(w, d, h, x, z, turn = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 3, z); g.rotation.y = turn;
+  scene.add(g);
+  add(box(w, h, d), white, 0, h / 2, 0, g);
+  for (let i = -w / 2 + 1.6; i < w / 2 - 1; i += 2.6) add(box(1.1, h * 0.55, d + 0.2), warm, i, h * 0.45, 0, g);
+  gable(w + 3, w * 0.28, d + 2, h, g);
+  gable(w * 0.65, w * 0.24, d + 5, h + 1.2, g);
+}
+function sala(x, z) {
+  const g = new THREE.Group();
+  g.position.set(x, 3, z);
+  scene.add(g);
+  add(cyl(5.5, 5.8, 0.8, 8), white, 0, 0.4, 0, g);
+  for (let i = 0; i < 8; i++) add(cyl(0.25, 0.25, 4.5, 8), white, sin(i * PI / 4) * 4.4, 3, cos(i * PI / 4) * 4.4, g);
+  for (const [r, y] of [[6.4, 5.2], [4.2, 6.8], [2.4, 8.2]]) add(cyl(r * 0.45, r, 2, 8), roof, 0, y + 0.6, 0, g);
+  add(cyl(0, 0.5, 4, 8), trim, 0, 11.4, 0, g);
+  add(new THREE.SphereGeometry(0.8, 8, 8), warm, 0, 4.6, 0, g);
+}
+collect(roiEt, mark);
+mark = scene.children.length;
+add(cyl(62, 66, 3, 64), green, 0, 1.5);
+add(new THREE.TorusGeometry(63, 0.25, 6, 128), white, 0, 4.4).rotation.x = PI / 2;
+for (let i = 0; i < 160; i++) add(box(0.3, 1.5, 0.3), white, sin(i * PI / 80) * 63, 3.7, cos(i * PI / 80) * 63);
+collect(island, mark);
+mark = scene.children.length;
+hall(16, 11, 6, -34, 6, 0.25);
+hall(14, 10, 5.5, 34, 4, -0.25);
+hall(10, 8, 4.5, -38, -26, 1.1);
+hall(10, 8, 4.5, 38, -26, -1.1);
+sala(27, 40);
+sala(-40, 34);
+add(box(9, 0.3, 28), mat(0x9a8f80), 0, 3.1, 37); // ทางเดินเข้าหอ
+collect(roiEt, mark);
+roiEt.add(tower);
+mark = scene.children.length;
+const leaves = [green, mat(0x2c5e2a, { emissive: 0x081505 }), mat(0x163d2b, { emissive: 0x04100a })];
+const leaf = new THREE.IcosahedronGeometry(1, 1), lamp = new THREE.SphereGeometry(0.45, 6, 6);
+const clear = [[0, 10, 27], [-34, 6, 13], [34, 4, 12], [-38, -26, 9], [38, -26, 9], [27, 40, 8], [-40, 34, 8]];
+for (let i = 0, n = 0; i < 900 && n < 90; i++) {
+  const a = rand(0, PI * 2), r = rand(24, 59), x = sin(a) * r, z = cos(a) * r;
+  if (clear.some(([cx, cz, cr]) => Math.hypot(x - cx, z - cz) < cr) || (Math.abs(x) < 8 && z > 0)) continue;
+  n++;
+  const s = rand(1.3, 2.8), m = pick(leaves);
+  add(cyl(0.25, 0.35, s, 5), louvre, x, 3 + s / 2, z);
+  for (let k = 0; k < 3; k++)
+    add(leaf, m, x + rand(-s, s) * 0.55, 3 + s + rand(0, s), z + rand(-s, s) * 0.55).scale.setScalar(s * rand(0.6, 0.9));
+}
+for (let i = 0; i < 72; i++) add(lamp, warm, sin(i * PI / 36) * 60.5, 4.2, cos(i * PI / 36) * 60.5);
+
+collect(island, mark);
+scene.add(roiEt, island);
+
+// ท้องฟ้าไล่สี มีแสงเมืองเรืองที่ขอบฟ้า และทิวเขาไกลสองชั้น
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1900, 48, 24), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec3 at;
+    void main() {
+      float h = max(at.y, 0.0), side = 0.75 + 0.25 * sin(atan(at.x, at.z) * 2.0 + 0.8);
+      vec3 c = mix(vec3(0.012, 0.020, 0.062), vec3(0.0015, 0.002, 0.010), smoothstep(0.0, 0.55, h));
+      gl_FragColor = vec4(c + vec3(0.085, 0.042, 0.050) * exp(-h * 13.0) * side, 1.0);
+    }`,
+}));
+sky.renderOrder = -1;
+scene.add(sky);
+for (const [far, tall, color] of [[1250, 95, 0x0b1024], [900, 48, 0x060914]]) {
+  const at = [], N = 360;
+  const crest = i => { const a = i / N * PI * 2; return tall * (0.45 + 0.28 * sin(a * 5 + far) + 0.17 * sin(a * 13 + 1) + 0.1 * sin(a * 31 + far) + 0.05 * sin(a * 67)); };
+  for (let i = 0; i < N; i++) {
+    const p = k => [sin(k / N * PI * 2) * far, cos(k / N * PI * 2) * far], [x0, z0] = p(i), [x1, z1] = p(i + 1), h0 = crest(i), h1 = crest(i + 1);
+    at.push(x0, 0, z0, x1, 0, z1, x1, h1, z1, x0, 0, z0, x1, h1, z1, x0, h0, z0);
+  }
+  const ridge = new THREE.BufferGeometry();
+  ridge.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  scene.add(new THREE.Mesh(ridge, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })));
+}
+
+// แสงไฟเมืองไกล ๆ และดาว
+function points(count, place, color, size) {
+  const p = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) p.set(place(), i * 3);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color, size, sizeAttenuation: false })));
+}
+points(900, () => {
+  const a = rand(0, PI * 2), y = rand(0.08, 1), r = Math.sqrt(1 - y * y) * 1500;
+  return [sin(a) * r, y * 1500, cos(a) * r];
+}, 0x8f97c8, 1.6);
+points(700, () => { const a = rand(0, PI * 2), r = rand(520, 700); return [sin(a) * r, rand(1, 12), cos(a) * r]; }, 0xffb866, 2);
+
+// เมืองรอบบึง และแสงมือถือของคนดู
+const house = mat(0x15161f, { emissive: 0x07070c });
+for (let i = 0; i < 150; i++) {
+  const a = rand(0, PI * 2), r = rand(520, 720), h = rand(6, 24); // ต้องไกลกว่ากล้องบนจอมือถือ (~430)
+  add(box(rand(8, 20), h, rand(8, 20)), house, sin(a) * r, h / 2, cos(a) * r);
+}
+for (const [color, size] of [[0xffc46b, 2.4], [0xdfe8ff, 1.8], [0xff5ccd, 2.6], [0x4fd8ff, 2.6]])
+  points(color === 0xffc46b ? 900 : 180, () => { const a = rand(0, PI * 2), r = rand(230, 480); return [sin(a) * r, rand(2, 20), cos(a) * r]; }, color, size);
+points(500, () => { const a = rand(0, PI * 2), r = rand(46, 61); return [sin(a) * r, rand(3.6, 5), cos(a) * r]; }, 0xbfd2ff, 1.5);
+island.add(scene.children.at(-1));
+
+/* ---------- สถานที่ของจังหวัดอื่น สร้างเมื่อเข้าไปครั้งแรก ---------- */
+const { build: buildPlace, sweep, foliage, foliageMat } = placeBuilder({ add, cyl, box, gable, mat, warm, trim, env });
+island.traverse(o => {
+  o.receiveShadow = true;
+  if (o.geometry === leaf) { o.geometry = foliage; o.material = foliageMat; o.scale.multiplyScalar(1.25); o.rotation.y = rand(0, 6); }
+});
+const built = new Map([['ร้อยเอ็ด', roiEt]]);
+roiEt.userData.top = 104;
+const frontLight = new THREE.DirectionalLight(0xffe2b8, 0); // หอมีไฟส่องของตัวเองแล้ว ใช้เฉพาะสถานที่อื่น
+frontLight.position.set(95, 85, 110);
+frontLight.castShadow = true;
+frontLight.shadow.mapSize.set(2048, 2048);
+frontLight.shadow.normalBias = 0.25;
+Object.assign(frontLight.shadow.camera, { left: -80, right: 80, top: 80, bottom: -60, near: 20, far: 340 });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false; // สถานที่ไม่ขยับ คำนวณเงาครั้งเดียวตอนเข้า
+scene.add(frontLight);
+let peak = 104; // ยอดของสิ่งที่ตั้งอยู่กลางฉาก ใช้เป็นจุดพ่นประกาย
+function showPlace(name) {
+  if (!built.has(name)) built.set(name, scene.add(buildPlace(name)) && scene.children.at(-1));
+  for (const [key, group] of built) group.visible = key === name;
+  island.visible = !onWater(name);
+  frontLight.intensity = name === 'ร้อยเอ็ด' ? 0 : 2.4;
+  // สถานที่ฐานกว้างต้องถอยไฟออกมาและลดแรง ไม่งั้นจ้าเป็นดวงบนผิว
+  spots.forEach((l, i) => { const a = i * PI / 2 + PI / 4, r = name === 'ร้อยเอ็ด' ? 22 : 46; l.position.set(sin(a) * r, r === 22 ? 14 : 10, cos(a) * r); });
+  renderer.shadowMap.needsUpdate = true;
+  peak = built.get(name).userData.top;
+}
+
+/* ---------- ควันย้อมสีพลุ ---------- */
+const puffCanvas = document.createElement('canvas');
+puffCanvas.width = puffCanvas.height = 128;
+const pc = puffCanvas.getContext('2d');
+for (let i = 0; i < 24; i++) {
+  const x = rand(36, 92), y = rand(36, 92), r = rand(18, 34), g = pc.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, '#ffffff30'); g.addColorStop(1, '#ffffff00');
+  pc.fillStyle = g; pc.fillRect(0, 0, 128, 128);
+}
+const puffMap = new THREE.CanvasTexture(puffCanvas);
+const puffs = Array.from({ length: 60 }, () => {
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffMap, transparent: true, opacity: 0, depthWrite: false }));
+  scene.add(sprite);
+  return { sprite, age: 99 };
+});
+let puffIndex = 0;
+function smoke(x, y, z, color, scale) {
+  const p = puffs[puffIndex++ % puffs.length];
+  p.age = 0;
+  p.scale = scale;
+  p.sprite.position.set(x + rand(-0.2, 0.2) * scale, y + rand(-0.14, 0.14) * scale, z - scale * 0.1);
+  p.sprite.material.color.copy(color).lerp(new THREE.Color(0x8a86a0), 0.6).multiplyScalar(0.55);
+}
+function drift(dt) {
+  for (const p of puffs) {
+    p.age += dt;
+    p.sprite.material.opacity = Math.max(0, Math.min(p.age * 2, 1) * (1 - p.age / 7)) * 0.5;
+    p.sprite.scale.setScalar(p.scale * (1 + p.age * 0.18));
+    p.sprite.position.x += 3 * dt; p.sprite.position.y += 1.2 * dt;
+  }
+}
+
+/* ---------- เสียง (สังเคราะห์สด ไม่มีไฟล์เสียง) ---------- */
+let audio, master, noise, lastBoom = 0;
+const muteButton = document.getElementById('mute');
+audio = new AudioContext();
+master = audio.createGain();
+master.connect(audio.createDynamicsCompressor()).connect(audio.destination);
+noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+for (let d = noise.getChannelData(0), i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+function setSound(on) {
+  audio.resume();
+  master.gain.value = on ? 0.8 : 0;
+  muteButton.setAttribute('aria-pressed', on);
+  muteButton.textContent = on ? 'ปิดเสียง' : 'เปิดเสียง';
+}
+const soundOn = () => muteButton.getAttribute('aria-pressed') === 'true';
+muteButton.addEventListener('click', () => setSound(!soundOn()));
+
+function envelope(source, at, peak, length, filter) {
+  const g = audio.createGain();
+  g.gain.setValueAtTime(peak, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + length);
+  (filter ? source.connect(filter) : source).connect(g).connect(master);
+}
+function hiss(at, peak, length, type, freq) {
+  const src = audio.createBufferSource(), f = audio.createBiquadFilter();
+  src.buffer = noise; f.type = type; f.frequency.value = freq;
+  envelope(src, at, peak, length, f);
+  src.start(at, rand(0, 1)); src.stop(at + length);
+}
+function tone(at, peak, length, from, to) {
+  const o = audio.createOscillator();
+  o.frequency.setValueAtTime(from, at);
+  o.frequency.exponentialRampToValueAtTime(to, at + length);
+  envelope(o, at, peak, length);
+  o.start(at); o.stop(at + length);
+}
+function boom(crackle) {
+  if (!soundOn() || audio.currentTime - lastBoom < 0.07) return;
+  lastBoom = audio.currentTime;
+  const at = audio.currentTime + rand(0.12, 0.3); // เสียงมาช้ากว่าแสงเหมือนของจริง
+  tone(at, rand(0.5, 0.8), 0.7, rand(90, 130), 32);
+  hiss(at, rand(0.6, 0.9), rand(0.9, 1.6), 'lowpass', rand(500, 1100));
+  hiss(at, 0.3, 0.12, 'highpass', 1800);
+  if (crackle) for (let i = 0; i < 45; i++) hiss(at + rand(0.7, 2), rand(0.08, 0.25), 0.035, 'highpass', rand(2500, 6000));
+}
+function whoosh() {
+  if (!soundOn()) return;
+  const at = audio.currentTime;
+  hiss(at, 0.12, 0.5, 'bandpass', rand(700, 1400));
+  if (Math.random() < 0.3) tone(at, 0.04, 1.1, rand(700, 900), rand(1600, 2200));
+}
+
+/* ---------- ผิวน้ำสะท้อน ---------- */
+const shader = {
+  ...Reflector.ReflectorShader,
+  uniforms: { ...Reflector.ReflectorShader.uniforms, time: { value: 0 } },
+  fragmentShader: Reflector.ReflectorShader.fragmentShader
+    .replace('void main() {', 'uniform float time;\nvoid main() {\n vec4 uv = vUv; float y = uv.y / uv.w;\n uv.x += (sin(y * 420.0 + time * 1.7) + sin(y * 173.0 - time)) * 0.0022 * uv.w;')
+    .replace('texture2DProj( tDiffuse, vUv )', 'texture2DProj( tDiffuse, uv )'),
+};
+const water = new Reflector(new THREE.PlaneGeometry(4000, 4000), { color: 0x555a78, textureWidth: 1024, textureHeight: 1024, shader });
+water.rotation.x = -PI / 2;
+scene.add(water);
+
+/* ---------- พลุ ---------- */
+const MAX = 40000;
+const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), size = new Float32Array(MAX);
+const fireGeo = new THREE.BufferGeometry();
+for (const [name, array, n] of [['position', pos, 3], ['color', col, 3], ['size', size, 1]])
+  fireGeo.setAttribute(name, new THREE.BufferAttribute(array, n).setUsage(THREE.DynamicDrawUsage));
+const fireMat = new THREE.ShaderMaterial({
+  uniforms: { scale: { value: 1 } },
+  vertexShader: `attribute float size; attribute vec3 color; varying vec3 c; uniform float scale;
+    void main() { c = size > 0.0 ? color : vec3(0.0); vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_PointSize = size * scale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 c;
+    void main() { float a = smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5)); gl_FragColor = vec4(c * a * 1.6, 1.0); }`,
+  blending: THREE.AdditiveBlending, depthWrite: false,
+});
+const fire = new THREE.Points(fireGeo, fireMat);
+fire.frustumCulled = false;
+scene.add(fire);
+
+const live = new Array(MAX);
+let next = 0;
+function spark(p) { live[next] = p; next = (next + 1) % MAX; }
+
+const palette = [0xff3b5c, 0xff5ccd, 0x4fd8ff, 0x5cff8a, 0xffc24a, 0xa878ff, 0xfff1d0].map(c => new THREE.Color(c));
+const goldFire = new THREE.Color(0xffa836), hot = new THREE.Color(0xffffff);
+
+// k = ขนาดพลุ (1 = ฉากหอโหวด)
+function explode(x, y, z, k = 1) {
+  const type = pick(['peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'willow', 'willow', 'ring', 'double', 'double', 'crackle']);
+  const color = type === 'willow' ? goldFire : pick(palette), inner = pick(palette);
+  // พลุเล็กประกายซ้อนกันแน่น ต้องลดจำนวนไม่ให้ขาวจ้า
+  const n = { peony: 800, chrysanthemum: 320, willow: 260, ring: 220, double: 900, crackle: 500 }[type] * Math.min(1, k * 0.7);
+  const tilt = new THREE.Euler(rand(-0.8, 0.8), rand(0, PI), rand(-0.8, 0.8));
+  const v = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    let speed = rand(52, 60) * k, c = color;
+    if (type === 'ring') v.set(cos(i / n * PI * 2), 0, sin(i / n * PI * 2)).applyEuler(tilt);
+    else v.randomDirection();
+    if (type === 'double' && i % 3 === 0) { speed *= 0.5; c = inner; }
+    if (type === 'peony' || type === 'crackle') speed *= rand(0.75, 1);
+    v.multiplyScalar(speed);
+    const life = type === 'willow' ? rand(3.2, 4.2) : rand(1.6, 2.4);
+    spark({
+      x, y, z, vx: v.x, vy: v.y, vz: v.z, c, age: 0, life, size: 2.6 * k ** 0.8, k,
+      drag: type === 'willow' ? 1.7 : 1.3, g: (type === 'willow' ? 16 : 9) * k,
+      trail: type === 'willow' ? 0.09 : type === 'chrysanthemum' ? 0.05 : type === 'ring' ? 0 : 0.16,
+      crackle: type === 'crackle',
+    });
+  }
+  const flash = flashes[flashIndex++ % flashes.length];
+  flash.position.set(x, y, z); flash.color.copy(color); flash.intensity = 6000 * k ** 3;
+  smoke(x, y, z, color, rand(45, 70) * k);
+  boom(type === 'crackle' || type === 'willow');
+}
+
+function launch(x, z, k = 1, y = 3) {
+  const height = rand(80, 135) * k;
+  // ความเร็วคำนวณให้จรวดหมดแรงแถว ๆ ความสูงเป้าหมายพอดี
+  spark({ x, y, z, vx: rand(-3, 3) * k, vy: height * 1.65, vz: rand(-3, 3) * k, c: goldFire, age: 0, life: 1.25, k,
+    size: 2.2 * Math.sqrt(k), drag: 1.3, g: 9 * k, trail: 0.012, rocket: true });
+  whoosh();
+}
+
+// พลุยิงเป็นรูปพัดจากหน้าลานหอ
+function fan(color, lean = 0) {
+  const a = controls.getAzimuthalAngle();
+  for (const at of [-42, -18, 18, 42])
+    for (let i = -4; i <= 4; i++) {
+      const angle = i * 0.13 + lean, side = sin(angle) * rand(85, 105);
+      spark({ x: cos(a) * at, y: 4, z: -sin(a) * at, vx: cos(a) * side, vy: cos(angle) * rand(105, 135), vz: -sin(a) * side,
+        c: color, age: 0, life: rand(1, 1.4), size: 3, drag: 1.3, g: 14, trail: 0.025 });
+    }
+  smoke(0, 18, 0, color, 80);
+  whoosh(); boom(true);
+}
+
+// ประกายพุ่งจากยอดหอ
+function crown(color) {
+  const back = roiEt.visible ? 0 : -30; // สถานที่อื่นยิงจากด้านหลัง ไม่พ่นออกจากองค์พระหรือเจดีย์
+  for (let i = 0; i < 260; i++) {
+    const a = rand(0, PI * 2), out = rand(12, 48);
+    spark({ x: sin(a) * 6, y: peak - 5, z: cos(a) * 6 + back, vx: sin(a) * out, vy: rand(20, 75), vz: cos(a) * out,
+      c: color, age: 0, life: rand(1.6, 2.6), size: 2, drag: 1.2, g: 28, trail: 0.08 });
+  }
+  smoke(0, peak + 1, back, color, 55);
+  boom(true);
+}
+
+/* ---------- โชว์: นับถอยหลังแล้วจัดเต็ม ---------- */
+let clockTime = 0, queue = [], showing = false;
+const at = (delay, run) => queue.push({ time: clockTime + delay, run });
+const big = document.getElementById('big'), startButton = document.getElementById('start');
+const volley = n => { for (let i = 0; i < n; i++) at(i * 0.16, () => launchBehind(i / (n - 1) * 2 - 1)); };
+
+/* ---------- เสียงและพลุประกอบเซียมซี ---------- */
+addEventListener('siamsi-shake', () => {
+  setSound(true);
+  for (let i = 0; i < 14; i++) hiss(audio.currentTime + i * 0.11 + rand(0, 0.03), 0.35, 0.05, 'bandpass', rand(1800, 3200));
+});
+// เสียงตราแตก ฝากระดาษพลิก และจดหมายเสียดซอง
+addEventListener('envelope-open', () => {
+  setSound(true);
+  const t = audio.currentTime;
+  hiss(t, 0.7, 0.06, 'highpass', 2500);
+  for (let i = 0; i < 10; i++) hiss(t + 0.4 + i * 0.05, rand(0.08, 0.2), 0.08, 'bandpass', rand(2500, 5000));
+  for (let i = 0; i < 18; i++) hiss(t + 1.15 + i * 0.045, rand(0.05, 0.14), 0.09, 'bandpass', rand(1500, 3500));
+});
+addEventListener('wish-tick', () => { if (soundOn()) tone(audio.currentTime, 0.18, 0.06, 1200, 900); });
+addEventListener('wish-result', ({ detail: rank }) => {
+  if (soundOn()) [523, 659, 784, 1047].slice(0, 2 + rank).forEach((f, i) => tone(audio.currentTime + i * 0.12, 0.3, 0.5, f, f));
+  volley(3 + rank * 3);
+  if (rank) crown(rank === 2 ? goldFire : pick(palette));
+  if (rank === 2) { fan(goldFire); at(1.2, () => { fan(hot); volley(9); }); }
+});
+addEventListener('siamsi-result', () => { for (const side of [-0.6, 0.6]) launchBehind(side); });
+document.getElementById('enter').addEventListener('click', () => setSound(true));
+
+startButton.addEventListener('click', () => {
+  setSound(true);
+  startButton.disabled = true;
+  showing = true;
+  for (let i = 0; i < 10; i++) at(i, () => { big.textContent = 10 - i; tone(audio.currentTime, 0.25, 0.25, 880, 660); });
+  at(10, () => { big.textContent = '2570'; fan(hot); crown(goldFire); volley(9); });
+  at(13, () => big.textContent = '');
+  for (let t = 14; t < 40; t += 3.5) {
+    at(t, () => fan(pick(palette), rand(-0.3, 0.3)));
+    at(t + 1, () => volley(5));
+    at(t + 2.2, () => crown(pick(palette)));
+  }
+  // ช่วงท้าย
+  for (let t = 40; t < 50; t += 1.4) at(t, () => { volley(5); fan(pick(palette), rand(-0.3, 0.3)); });
+  at(45, () => crown(goldFire));
+  at(54, () => { showing = false; startButton.disabled = false; startButton.textContent = 'ดูโชว์อีกครั้ง'; });
+});
+
+// ยิงด้านหลังหอเมื่อมองจากกล้อง ไม่ว่าจะหมุนไปมุมไหน
+function launchBehind(side = rand(-1, 1)) {
+  const a = controls.getAzimuthalAngle(), spread = Math.min(130, 130 * camera.aspect), back = rand(40, 110);
+  launch(cos(a) * side * spread - sin(a) * back, -sin(a) * side * spread - cos(a) * back);
+}
+
+function step(dt) {
+  for (let i = 0; i < MAX; i++) {
+    const p = live[i];
+    if (!p) { size[i] = 0; continue; }
+    p.age += dt;
+    if (p.age >= p.life) {
+      live[i] = undefined; size[i] = 0;
+      if (p.rocket) explode(p.x, p.y, p.z, p.k);
+      continue;
+    }
+    const k = Math.exp(-p.drag * dt);
+    p.vx *= k; p.vz *= k; p.vy = p.vy * k - p.g * dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    const t = p.age / p.life;
+    let glow = t < 0.6 ? 1 : (1 - t) / 0.4;
+    if (p.crackle && t > 0.6) glow *= Math.random() < 0.15 ? 5 : 0.15;
+    const white = Math.max(0, 1 - p.age * 5);
+    pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+    col[i * 3] = (p.c.r + (hot.r - p.c.r) * white) * glow;
+    col[i * 3 + 1] = (p.c.g + (hot.g - p.c.g) * white) * glow;
+    col[i * 3 + 2] = (p.c.b + (hot.b - p.c.b) * white) * glow;
+    size[i] = p.size;
+    const k2 = p.k ?? 1;
+    if (p.trail && Math.random() < dt / p.trail) spark({
+      x: p.x, y: p.y, z: p.z, vx: rand(-2, 2) * k2, vy: rand(-2, 2) * k2, vz: rand(-2, 2) * k2, c: p.rocket ? goldFire : p.c,
+      age: 0.2, life: rand(0.6, p.rocket ? 0.8 : 1.3), size: 1.5 * k2 ** 0.8, drag: 2, g: 6 * k2,
+    });
+  }
+  for (const f of flashes) f.intensity *= Math.exp(-4 * dt);
+  for (const a of Object.values(fireGeo.attributes)) a.needsUpdate = true;
+}
+
+/* ---------- แสดงผล ---------- */
+const composer = new EffectComposer(renderer);
+const view = new RenderPass(scene, camera);
+composer.addPass(view);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.3, 0.68));
+composer.addPass(new OutputPass());
+
+let mapMode = false;
+const TILT = new THREE.Vector3(0, cos(0.6), sin(0.6)); // มองจากทิศใต้ก้มลง เห็นภาคเหนืออยู่บน
+const overview = { target: new THREE.Vector3(0, 0, 41) }; // เลื่อนแผนที่ขึ้น หลบแผงปุ่มด้านล่าง
+const overviewDistance = () => 335 * Math.max(1, 0.5 / camera.aspect);
+function frameCamera() {
+  if (mapMode) {
+    controls.target.copy(overview.target);
+    camera.position.copy(overview.target).addScaledVector(TILT, overviewDistance());
+  } else {
+    const near = Math.min(1, Math.max(0.7, peak / 104)); // สถานที่เตี้ยกว่าหอ ขยับกล้องเข้าไปใกล้
+    const distance = 235 * near * Math.max(1, 0.75 / camera.aspect);
+    const a = controls.getAzimuthalAngle();
+    controls.target.set(0, 28 * near, 0);
+    camera.position.set(sin(a) * distance, 16, cos(a) * distance);
+  }
+  camera.lookAt(controls.target);
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  frameCamera();
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  fireMat.uniforms.scale.value = h * renderer.getPixelRatio() * 1.2;
+}
+resize();
+addEventListener('resize', resize);
+
+/* ---------- แผนที่: เลือกจังหวัดที่จะไปเคานต์ดาวน์ ---------- */
+const byId = id => document.getElementById(id);
+const place = byId('place'), detail = byId('detail'), pin = byId('pin'), jump = byId('jump');
+const MINI = 0.3;
+const mapHint = detail.textContent;
+let current = null, goal = null;
+
+for (const [region] of regions) {
+  const group = document.createElement('optgroup');
+  group.label = region;
+  group.append(...order.filter(p => p.region === region).map(p => new Option(p.name)));
+  jump.append(group);
+}
+
+function setMode(toMap) {
+  mapMode = toMap;
+  document.body.classList.toggle('map', toMap);
+  showing = false; current = goal = null; queue = [];
+  order.forEach(p => p.active = false);
+  place.textContent = 'เคานต์ดาวน์ทั่วไทย';
+  detail.textContent = mapHint;
+  startButton.disabled = false;
+  startButton.textContent = 'เริ่มโชว์พลุ';
+  big.textContent = pin.textContent = '';
+  // ย้ายพลุ ควัน และแสงวาบไปอยู่ในฉากที่กำลังดู
+  live.fill(undefined);
+  for (const f of flashes) f.intensity = 0;
+  for (const p of puffs) p.age = 99;
+  view.scene = toMap ? mapScene : scene;
+  view.scene.add(fire, ...flashes, ...puffs.map(p => p.sprite));
+  controls.minPolarAngle = toMap ? 0.15 : 1.38;
+  controls.maxPolarAngle = toMap ? 1.25 : PI / 2 + 0.03;
+  controls.minDistance = toMap ? 50 : 90;
+  controls.maxDistance = toMap ? 1100 : 450;
+  frameCamera();
+}
+
+// ข้อความสถานที่: ที่จัดงานจริงถ้ามีข่าวยืนยัน ไม่งั้นบอกว่าเป็นจุดเด่นของจังหวัด
+const placeText = p => venues[p.name] ? `สถานที่เคานต์ดาวน์: ${venues[p.name][0]} (ข้อมูลปี ${venues[p.name][1]})` : `จุดเด่นของจังหวัด: ${p.place}`;
+
+// ซูมลงไปหาจังหวัด แล้วเข้าไปนับถอยหลังที่สถานที่ของจังหวัดนั้น
+function visit(p) {
+  queue = [];
+  if (current) current.active = false;
+  current = p;
+  p.active = true;
+  place.textContent = p.name;
+  detail.textContent = placeText(p);
+  pin.textContent = p.name;
+  goal = { target: new THREE.Vector3(p.x, p.top, p.z), distance: overviewDistance() * 0.19 };
+  at(still ? 0.1 : 1.3, () => {
+    showPlace(p.name);
+    setMode(false);
+    byId('venue').textContent = `${p.name} ${placeText(p)}`;
+    startButton.click();
+  });
+}
+jump.addEventListener('change', () => {
+  const p = order.find(o => o.name === jump.value);
+  jump.value = '';
+  if (p) visit(p);
+});
+byId('to-map').addEventListener('click', () => setMode(true));
+
+const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
+function tapMap(e) {
+  pointer.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+  ray.setFromCamera(pointer, camera);
+  const hit = ray.intersectObjects(order.map(p => p.mesh), false)[0];
+  if (hit) visit(hit.object.userData.province);
+}
+
+const pinAt = new THREE.Vector3();
+function updateMap(dt) {
+  animateMap(dt);
+  if (goal) { // เลื่อนกล้องไปหาเป้าหมายโดยคงมุมที่ผู้ใช้หมุนไว้
+    const k = still ? 1 : 1 - Math.exp(-2.6 * dt);
+    const offset = camera.position.clone().sub(controls.target);
+    controls.target.lerp(goal.target, k);
+    offset.setLength(offset.length() + (goal.distance - offset.length()) * k);
+    camera.position.copy(controls.target).add(offset);
+    if (controls.target.distanceTo(goal.target) < 0.3 && Math.abs(offset.length() - goal.distance) < 1) goal = null;
+  }
+  if (current) {
+    pinAt.set(current.x, current.top + 7, current.z).project(camera);
+    pin.style.transform = `translate(${(pinAt.x + 1) / 2 * innerWidth}px, ${(1 - pinAt.y) / 2 * innerHeight}px) translate(-50%, -50%)`;
+  }
+  // พลุเล็กขึ้นสุ่มทั่วประเทศ
+  if (!still && (wait -= dt) < 0) {
+    const p = pick(order);
+    launch(p.x, p.z, MINI * 0.7, p.top);
+    wait = rand(0.5, 1.2);
+  }
+}
+
+// แตะ (ไม่ใช่ลาก) = จุดพลุ
+let down;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) >= 8) return;
+  if (mapMode) tapMap(e);
+  else launchBehind(e.clientX / innerWidth * 2 - 1);
+});
+const clock = new THREE.Clock();
+const card = document.getElementById('card');
+let wait = 0.3, painted = false;
+addEventListener('resize', () => painted = false);
+setMode(true);
+renderer.setAnimationLoop(() => {
+  // ฉาก 3D กินเครื่องจนอนิเมชันซองกระตุก จึงพักไว้จนกว่าจะปิดจดหมาย
+  if (card.open && painted) return;
+  painted = true;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  clockTime += dt;
+  const due = queue.filter(j => j.time <= clockTime);
+  queue = queue.filter(j => j.time > clockTime); // เอาออกก่อนรัน งานที่ถูกใส่เพิ่มระหว่างรันจะได้ไม่หาย
+  for (const job of due) job.run();
+  // ยอดหอไล่สีตามชั้นและไหลช้า ๆ ช่วงโชว์ไหลเร็วขึ้น
+  const flow = still ? 0 : clockTime * (showing ? 0.25 : 0.05);
+  leds.forEach((led, i) => led.color.setHSL((flow + i * 0.1) % 1, 0.9, 0.55));
+  drift(dt);
+  if (mapMode) updateMap(dt);
+  else if (!still && !showing && (wait -= dt) < 0) {
+    launchBehind();
+    wait = rand(0.25, 0.9);
+  }
+  step(dt);
+  if (!still && !mapMode) for (const g of built.values()) if (g.visible) sweep(g, clockTime);
+  if (!still && !mapMode) water.material.uniforms.time.value += dt;
+  controls.update();
+  composer.render();
+});
+</script>
+</body>
+</html>
