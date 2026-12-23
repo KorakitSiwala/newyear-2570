@@ -278,7 +278,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { regions, order, mapScene, animateMap } from './map.js';
-import { venues, onWater, placeBuilder } from './places.js';
+import { venues, onWater, placeBuilder, lite, fuse } from './places.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -286,7 +286,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = list => list[Math.random() * list.length | 0];
 const { PI, sin, cos } = Math;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.prepend(renderer.domElement);
@@ -295,6 +295,7 @@ renderer.domElement.setAttribute('aria-hidden', 'true');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x04051a);
 const camera = new THREE.PerspectiveCamera(45, 1, 1, 3000);
+camera.layers.enable(1);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan = false; // ซูมเข้าไปดูรายละเอียดหอได้
 controls.minDistance = 90;
@@ -315,7 +316,7 @@ for (let i = 0; i < 4; i++) { // ไฟส่องหอจากฐาน
   scene.add(l);
   spots.push(l);
 }
-const flashes = [0, 1, 2].map(() => scene.add(new THREE.PointLight(0xffffff, 0, 600, 1.4)) && scene.children.at(-1));
+const flashes = (lite ? [0] : [0, 1, 2]).map(() => scene.add(new THREE.PointLight(0xffffff, 0, 600, 1.4)) && scene.children.at(-1));
 let flashIndex = 0;
 
 /* ---------- หอโหวด (หน่วยเป็นเมตร พื้นดินอยู่ y=3 ยอดสุดอยู่ y=104 = สูง 101 ม.) ---------- */
@@ -576,11 +577,13 @@ points(900, () => {
 points(700, () => { const a = rand(0, PI * 2), r = rand(520, 700); return [sin(a) * r, rand(1, 12), cos(a) * r]; }, 0xffb866, 2);
 
 // เมืองรอบบึง และแสงมือถือของคนดู
-const house = mat(0x15161f, { emissive: 0x07070c });
+const house = mat(0x15161f, { emissive: 0x07070c }), city = new THREE.Group();
+scene.add(city);
 for (let i = 0; i < 150; i++) {
   const a = rand(0, PI * 2), r = rand(520, 720), h = rand(6, 24); // ต้องไกลกว่ากล้องบนจอมือถือ (~430)
-  add(box(rand(8, 20), h, rand(8, 20)), house, sin(a) * r, h / 2, cos(a) * r);
+  add(box(rand(8, 20), h, rand(8, 20)), house, sin(a) * r, h / 2, cos(a) * r, city);
 }
+fuse(city);
 for (const [color, size] of [[0xffc46b, 2.4], [0xdfe8ff, 1.8], [0xff5ccd, 2.6], [0x4fd8ff, 2.6]])
   points(color === 0xffc46b ? 900 : 180, () => { const a = rand(0, PI * 2), r = rand(230, 480); return [sin(a) * r, rand(2, 20), cos(a) * r]; }, color, size);
 points(500, () => { const a = rand(0, PI * 2), r = rand(46, 61); return [sin(a) * r, rand(3.6, 5), cos(a) * r]; }, 0xbfd2ff, 1.5);
@@ -592,12 +595,13 @@ island.traverse(o => {
   o.receiveShadow = true;
   if (o.geometry === leaf) { o.geometry = foliage; o.material = foliageMat; o.scale.multiplyScalar(1.25); o.rotation.y = rand(0, 6); }
 });
+fuse(island); fuse(roiEt);
 const built = new Map([['ร้อยเอ็ด', roiEt]]);
 roiEt.userData.top = 104;
 const frontLight = new THREE.DirectionalLight(0xffe2b8, 0); // หอมีไฟส่องของตัวเองแล้ว ใช้เฉพาะสถานที่อื่น
 frontLight.position.set(95, 85, 110);
 frontLight.castShadow = true;
-frontLight.shadow.mapSize.set(2048, 2048);
+frontLight.shadow.mapSize.setScalar(lite ? 1024 : 2048);
 frontLight.shadow.normalBias = 0.25;
 Object.assign(frontLight.shadow.camera, { left: -80, right: 80, top: 80, bottom: -60, near: 20, far: 340 });
 renderer.shadowMap.enabled = true;
@@ -605,6 +609,10 @@ renderer.shadowMap.autoUpdate = false; // สถานที่ไม่ขย�
 scene.add(frontLight);
 let peak = 104; // ยอดของสิ่งที่ตั้งอยู่กลางฉาก ใช้เป็นจุดพ่นประกาย
 function showPlace(name) {
+  if (lite) for (const [key, group] of built) if (key !== name && group !== roiEt) { // แรมมือถือน้อย เก็บไว้ทีละฉาก
+    scene.remove(group); built.delete(key);
+    group.traverse(o => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
+  }
   if (!built.has(name)) built.set(name, scene.add(buildPlace(name)) && scene.children.at(-1));
   for (const [key, group] of built) group.visible = key === name;
   island.visible = !onWater(name);
@@ -625,7 +633,7 @@ for (let i = 0; i < 24; i++) {
   pc.fillStyle = g; pc.fillRect(0, 0, 128, 128);
 }
 const puffMap = new THREE.CanvasTexture(puffCanvas);
-const puffs = Array.from({ length: 60 }, () => {
+const puffs = Array.from({ length: lite ? 24 : 60 }, () => {
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffMap, transparent: true, opacity: 0, depthWrite: false }));
   scene.add(sprite);
   return { sprite, age: 99 };
@@ -707,12 +715,17 @@ const shader = {
     .replace('void main() {', 'uniform float time;\nvoid main() {\n vec4 uv = vUv; float y = uv.y / uv.w;\n uv.x += (sin(y * 420.0 + time * 1.7) + sin(y * 173.0 - time)) * 0.0022 * uv.w;')
     .replace('texture2DProj( tDiffuse, vUv )', 'texture2DProj( tDiffuse, uv )'),
 };
-const water = new Reflector(new THREE.PlaneGeometry(4000, 4000), { color: 0x555a78, textureWidth: 1024, textureHeight: 1024, shader });
+const water = new Reflector(new THREE.PlaneGeometry(4000, 4000), { color: 0x555a78, textureWidth: lite ? 512 : 1024, textureHeight: lite ? 512 : 1024, shader });
+if (lite) { // เงาน้ำวาดเฟรมเว้นเฟรม
+  const reflect = water.onBeforeRender;
+  let frame = 0;
+  water.onBeforeRender = (...args) => { if (frame++ % 2 === 0) reflect(...args); };
+}
 water.rotation.x = -PI / 2;
 scene.add(water);
 
 /* ---------- พลุ ---------- */
-const MAX = 40000;
+const MAX = lite ? 12000 : 40000;
 const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3), size = new Float32Array(MAX);
 const fireGeo = new THREE.BufferGeometry();
 for (const [name, array, n] of [['position', pos, 3], ['color', col, 3], ['size', size, 1]])
@@ -742,7 +755,7 @@ function explode(x, y, z, k = 1) {
   const type = pick(['peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'willow', 'willow', 'ring', 'double', 'double', 'crackle']);
   const color = type === 'willow' ? goldFire : pick(palette), inner = pick(palette);
   // พลุเล็กประกายซ้อนกันแน่น ต้องลดจำนวนไม่ให้ขาวจ้า
-  const n = { peony: 800, chrysanthemum: 320, willow: 260, ring: 220, double: 900, crackle: 500 }[type] * Math.min(1, k * 0.7);
+  const n = { peony: 800, chrysanthemum: 320, willow: 260, ring: 220, double: 900, crackle: 500 }[type] * Math.min(1, k * 0.7) * (lite ? 0.5 : 1);
   const tilt = new THREE.Euler(rand(-0.8, 0.8), rand(0, PI), rand(-0.8, 0.8));
   const v = new THREE.Vector3();
   for (let i = 0; i < n; i++) {
@@ -888,7 +901,9 @@ function step(dt) {
 const composer = new EffectComposer(renderer);
 const view = new RenderPass(scene, camera);
 composer.addPass(view);
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.3, 0.68));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.3, 0.68);
+if (lite) bloom.setSize = (w, h) => UnrealBloomPass.prototype.setSize.call(bloom, w / 2, h / 2);
+composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 let mapMode = false;
@@ -920,6 +935,24 @@ function resize() {
 resize();
 addEventListener('resize', resize);
 
+// เครื่องไหนวาดไม่ทัน ลดความคมลงทีละขั้น ถ้าลดแล้วไม่เร็วขึ้น (เช่นโหมดประหยัดแบตล็อก 30 เฟรม) คืนค่าแล้วหยุด
+let frames = 0, spent = 0, before = 0, tuning = true;
+function setSharpness(ratio) {
+  renderer.setPixelRatio(ratio);
+  composer.setPixelRatio(ratio);
+  fireMat.uniforms.scale.value = innerHeight * ratio * 1.2;
+}
+function tune(ms) {
+  if (!tuning || ms > 250) return; // เฟรมที่กำลังสร้างฉากหรือสลับแอป ไม่นับ
+  spent += ms;
+  if (++frames < 60) return;
+  const average = spent / frames, ratio = renderer.getPixelRatio();
+  frames = spent = 0;
+  if (before && average > before * 0.92) { setSharpness(ratio / 0.8); tuning = false; }
+  else if (average > 22 && ratio > 0.8) { before = average; setSharpness(ratio * 0.8); }
+  else before = 0;
+}
+
 /* ---------- แผนที่: เลือกจังหวัดที่จะไปเคานต์ดาวน์ ---------- */
 const byId = id => document.getElementById(id);
 const place = byId('place'), detail = byId('detail'), pin = byId('pin'), jump = byId('jump');
@@ -938,6 +971,7 @@ function setMode(toMap) {
   mapMode = toMap;
   document.body.classList.toggle('map', toMap);
   showing = false; current = goal = null; queue = [];
+  frames = spent = before = 0;
   order.forEach(p => p.active = false);
   place.textContent = 'เคานต์ดาวน์ทั่วไทย';
   detail.textContent = mapHint;
@@ -1032,7 +1066,8 @@ renderer.setAnimationLoop(() => {
   // ฉาก 3D กินเครื่องจนอนิเมชันซองกระตุก จึงพักไว้จนกว่าจะปิดจดหมาย
   if (card.open && painted) return;
   painted = true;
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getDelta(), dt = Math.min(elapsed, 0.05);
+  tune(elapsed * 1000);
   clockTime += dt;
   const due = queue.filter(j => j.time <= clockTime);
   queue = queue.filter(j => j.time > clockTime); // เอาออกก่อนรัน งานที่ถูกใส่เพิ่มระหว่างรันจะได้ไม่หาย

@@ -1,6 +1,7 @@
 // ฉากแผนที่ประเทศไทย 3D: รูปทรง 77 จังหวัด
 import * as THREE from 'three';
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js';
+import { lite } from './places.js';
 import * as terrain from './terrain.js';
 import { thailandProvinceRings } from './provinces.js';
 
@@ -73,7 +74,7 @@ const texture = image => { const t = new THREE.Texture(image); t.needsUpdate = t
 const colorMap = texture(colorImage), normalMap = texture(normalImage);
 colorMap.colorSpace = THREE.SRGBColorSpace;
 const soil = new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 1, side: THREE.DoubleSide });
-const slicer = new TessellateModifier(EDGE, 24);
+const slicer = new TessellateModifier(lite ? EDGE * 1.7 : EDGE, 24);
 
 export const mapScene = new THREE.Scene();
 mapScene.background = new THREE.Color(0x04051a);

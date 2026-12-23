@@ -1,5 +1,6 @@
 // ฉากสถานที่ของแต่ละจังหวัด: รูปทรงจำลองอย่างย่อ ไม่ใช่แบบจำลองตามสัดส่วนจริง
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // สถานที่จัดงานเคานต์ดาวน์ที่มีข่าวยืนยัน [สถานที่, ปีที่จัด] จังหวัดอื่นใช้จุดเด่นของจังหวัดแทน
 export const venues = {
@@ -40,6 +41,32 @@ export const looks = {
   ยะลา: ['skywalk'], ระนอง: ['spring'], สงขลา: ['city'], สตูล: ['sea', { karsts: 1, huts: true }], สุราษฎร์ธานี: ['dam', { karsts: true }],
 };
 
+// จอสัมผัส (มือถือ แท็บเล็ต) วาดแบบเบา: คนและใบไม้น้อยลง ลายละเอียดน้อยลง
+export const lite = matchMedia('(pointer: coarse)').matches;
+
+// รวมชิ้นส่วนนิ่งที่ใช้วัสดุเดียวกันเป็นก้อนเดียว ลดจำนวนครั้งที่สั่งวาดต่อเฟรม
+export function fuse(group) {
+  group.updateMatrixWorld(true);
+  const home = group.matrixWorld.clone().invert(), sets = new Map();
+  group.traverse(o => {
+    const m = o.material;
+    if (!o.isMesh || o.isInstancedMesh || o.children.length || !(m.isMeshStandardMaterial || m.isMeshBasicMaterial) || m.transparent || o.matrixWorld.determinant() < 0) return;
+    const key = m.uuid + Object.keys(o.geometry.attributes).sort();
+    sets.set(key, [...(sets.get(key) ?? []), o]);
+  });
+  for (const list of sets.values()) if (list.length > 1) {
+    const merged = mergeGeometries(list.map(o => {
+      const g = o.geometry.clone().applyMatrix4(o.matrixWorld.clone().premultiply(home));
+      if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
+      return g;
+    }));
+    const one = new THREE.Mesh(merged, list[0].material);
+    one.castShadow = list[0].castShadow; one.receiveShadow = list[0].receiveShadow;
+    for (const o of list) o.removeFromParent();
+    group.add(one);
+  }
+}
+
 /* พื้นผิวคำนวณในเชดเดอร์จากตำแหน่งจริงในฉาก จึงไม่ต้องกาง UV และไม่ยืดตามรูปทรง */
 const SKINS = {
   plaster: 'tint = mix(0.74, 1.08, big) * mix(0.9, 1.06, fine) * mix(0.78, 1.0, smoothstep(0.25, 0.6, fbm(vec3(u * 0.9, vDet.y * 0.07, 3.0)))); high = fine * 0.12;',
@@ -72,7 +99,7 @@ function dress(material, skin) {
         float noise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
-        float fbm(vec3 p) { return (noise(p) * 4.0 + noise(p * 2.1) * 2.0 + noise(p * 4.3)) / 7.0; }`)
+        float fbm(vec3 p) { return ${lite ? 'noise(p)' : '(noise(p) * 4.0 + noise(p * 2.1) * 2.0 + noise(p * 4.3)) / 7.0'}; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 facing = abs(cross(dFdx(vDet), dFdy(vDet)));
         float u = facing.x > facing.z ? vDet.z : vDet.x, big = fbm(vDet * 0.17), fine = fbm(vDet * 1.2), tint;
@@ -166,7 +193,7 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
   // เนินเขาปกคลุมด้วยเรือนยอดไม้
   function hill(g, x, y, z, rx, ry, rz) {
     add(ball(1, 40, 24), leafy, x, y, z, g).scale.set(rx, ry, rz);
-    clumps(g, Array.from({ length: 620 }, () => { const v = Math.random() ** 1.15, a = rand(0, PI * 2), q = Math.sqrt(1 - v * v); return [x + sin(a) * q * rx, y + v * ry, z + cos(a) * q * rz, a, 0, rand(1.8, 4.4)]; }));
+    clumps(g, Array.from({ length: lite ? 320 : 620 }, () => { const v = Math.random() ** 1.15, a = rand(0, PI * 2), q = Math.sqrt(1 - v * v); return [x + sin(a) * q * rx, y + v * ry, z + cos(a) * q * rz, a, 0, rand(1.8, 4.4) * (lite ? 1.3 : 1)]; }));
   }
   // ผิวหินขรุขระ
   function rough(geo, r, strength) {
@@ -286,7 +313,7 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
       for (const s of [-1, 1]) { const b = add(beam, light, s * (16 + i * 11), 0, -34, g); add(cyl(0.9, 0.6, 1.4, 12), dark, b.position.x, 0.6, -34, g); b.userData = { side: s, lean: 0.1 + i * 0.13, phase: i * 0.8 }; beams.push(b); }
     });
     if (!land) return;
-    const spots = Array.from({ length: 900 }, () => { const a = rand(-1.25, 1.25), r = rand(42, 60.5); return [sin(a) * r, 0, cos(a) * r, a + PI + rand(-0.5, 0.5), 0, rand(0.95, 1.2)]; });
+    const spots = Array.from({ length: lite ? 380 : 900 }, () => { const a = rand(-1.25, 1.25), r = rand(42, 60.5); return [sin(a) * r, 0, cos(a) * r, a + PI + rand(-0.5, 0.5), 0, rand(0.95, 1.2)]; });
     const c = new THREE.Color(), cheering = spots.filter((_, i) => i % 3 === 0);
     const paint = (mesh, run) => { for (let i = 0; i < mesh.count; i++) mesh.setColorAt(i, run(i)); };
     paint(many(g, torso, cloth, spots), () => c.setHSL(Math.random(), rand(0.05, 0.5), rand(0.06, 0.32)));
@@ -970,7 +997,11 @@ export function placeBuilder({ add, cyl, box, gable, mat, warm, trim, env }) {
     g.userData.top = kinds[kind](model, options) * size + g.position.y;
     grounds(g, !onWater(name), kind);
     festival(g, !onWater(name));
-    g.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.castShadow = o.receiveShadow = true; });
+    fuse(g);
+    g.traverse(o => {
+      if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.castShadow = o.receiveShadow = true;
+      if (lite && o.material === cloth) o.layers.set(1); // กล้องของเงาน้ำไม่เห็นชั้น 1 จึงไม่ต้องวาดฝูงชนซ้ำ
+    });
     sweep(g, 0);
     return g;
   };
