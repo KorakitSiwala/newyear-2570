@@ -142,7 +142,7 @@
   </div>
   <div class="ui" id="tower-ui">
   <h1>สวัสดีปีใหม่ 2570</h1>
-  <p id="venue" role="status"></p>
+  <p id="venue" role="status">กำลังโหลดฉาก 3D…</p>
   <p id="wish" aria-live="polite">ขอให้ปีนี้เป็นปีที่สุขภาพแข็งแรง งานราบรื่น และมีเรื่องให้ยิ้มได้ทุกวัน</p>
   <div class="row">
     <button type="button" id="start">เริ่มโชว์พลุ</button>
@@ -167,6 +167,7 @@ const wishes = [
   'ขอให้โชคดีแวะมาหาบ่อย\u00a0ๆ แบบไม่ต้องนัดล่วงหน้า',
 ];
 const wishEl = document.getElementById('wish');
+addEventListener('error', () => { if (!document.querySelector('canvas')) document.getElementById('venue').textContent = 'โหลดฉาก 3D ไม่สำเร็จ ลองรีเฟรช หรือเปิดด้วยเบราว์เซอร์อื่น'; }, true);
 // สุ่มพรแบบลุ้น: หมุนเร็วแล้วช้าลง ก่อนเฉลยระดับความหายาก
 const rare = [
   'ขอให้งานที่ทุ่มเทได้รับรางวัลใหญ่ และมีคนเห็นคุณค่า',
@@ -266,8 +267,13 @@ shake.addEventListener('click', () => {
 });
 </script>
 
+<!-- แก้ไฟล์ .js เมื่อไร ต้องเปลี่ยนเลข v ทั้งสี่ตัว ไม่งั้นเบราว์เซอร์ใช้ไฟล์เก่าที่จำไว้ปนกับหน้าใหม่ แล้วฉากไม่ขึ้น -->
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+"./map.js":"./map.js?v=2",
+"./places.js":"./places.js?v=2",
+"./provinces.js":"./provinces.js?v=2",
+"./terrain.js":"./terrain.js?v=2"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
